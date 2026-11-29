@@ -1091,7 +1091,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-11-27b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-11-29a</div>
   </main>
 </div>
 
@@ -1778,6 +1778,100 @@ function htmlGastoComVendidos(vr){
 }
 // ===== CUSTO DA ARROBA (quanto custa produzir 1@ nas condições atuais) =====
 // Cabeça-mês de gado próprio na terra até hoje (vacas, touro e bezerros ocupam pasto também; terceiros pagam aluguel e ficam fora)
+// Cabeça-mês de gado próprio dentro de uma janela de datas (para medir o consumo real por cabeça)
+function cabecaMesJanela(deIso, ateIso){
+  var de=new Date(deIso+'T00:00:00').getTime(), ate=new Date(ateIso+'T00:00:00').getTime(), hoje=Date.now(), t=0;
+  if(isNaN(de)||isNaN(ate)||ate<=de) return 0;
+  var sobrep=function(ini,fim){ var a=Math.max(ini,de), b=Math.min(fim,ate); return Math.max(0,(b-a)/MS_MES); };
+  var dt=function(iso,def){ var x=iso?new Date(iso+'T00:00:00').getTime():NaN; return isNaN(x)?def:x; };
+  state.lotes.forEach(function(l){
+    if(eraTerceiro(l)) return;
+    var ini=dt(l.data,de);
+    t += (l.qtd||0)*sobrep(ini, hoje);
+    (state.vendas||[]).forEach(function(v){ if(v.loteId==l.id) t += (v.qtd||0)*sobrep(ini, dt(v.data,hoje)); });
+    (state.baixas||[]).forEach(function(b){ if(b.loteId==l.id) t += (b.qtd||0)*sobrep(ini, dt(b.data,hoje)); });
+  });
+  return t;
+}
+// Consumo real entre o ponto anterior (compra ou contagem) e uma nova contagem
+function consumoRealInsumo(i, sacosAgora, dataAgora){
+  var cs=contagensInsumo(i).filter(function(x){ return x.data<dataAgora; });
+  var ant = cs.length ? { data:cs[cs.length-1].data, sacos:parseFloat(cs[cs.length-1].sacos)||0 } : { data:i.data, sacos:parseFloat(i.qtd)||0 };
+  if(!ant.data) return null;
+  var dias=(new Date(dataAgora+'T00:00:00')-new Date(ant.data+'T00:00:00'))/86400000; if(!(dias>=7)) return { curto:true, desde:ant.data };
+  var usados=ant.sacos-sacosAgora; if(usados<0) return { aumentou:true, desde:ant.data, antes:ant.sacos };
+  var kg=usados*(parseFloat(i.kgSaco)||30), cabMes=cabecaMesJanela(ant.data, dataAgora), meses=dias/30.44;
+  return { desde:ant.data, antes:ant.sacos, usados:usados, dias:dias, sacosMes: usados/meses, kgCabMes: cabMes>0 ? kg/cabMes : null, gDia: cabMes>0 ? kg/cabMes/30.44*1000 : null };
+}
+var _contagemInsumoId=null;
+function abrirContagemInsumo(id){
+  var i=state.insumos.find(function(x){ return x.id===id; }); if(!i) return;
+  _contagemInsumoId=id;
+  var old=document.getElementById('modal-contagem-dyn'); if(old) old.parentNode.removeChild(old);
+  var hoje=new Date().toISOString().slice(0,10);
+  var ov=document.createElement('div'); ov.id='modal-contagem-dyn';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:1rem';
+  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--text);border-radius:14px;max-width:420px;width:100%;padding:1.1rem 1.1rem 1rem;box-shadow:0 10px 30px rgba(0,0,0,.3)">'+
+    '<div style="font-weight:700;font-size:1rem;margin-bottom:.2rem">📏 Conferir estoque</div>'+
+    '<div style="font-size:.8rem;color:var(--clay);margin-bottom:.8rem">'+i.nome+' · o app estima <strong>'+fmtN(sacosRestantes(i),1)+' sacos</strong></div>'+
+    '<div class="form-grid"><div class="field"><label>Sacos que sobraram (conte no galpão)</label><input type="number" id="ct-sacos" step="0.5" min="0" inputmode="decimal"></div>'+
+    '<div class="field"><label>Data da contagem</label><input type="date" id="ct-data" value="'+hoje+'" max="'+hoje+'"></div></div>'+
+    '<div id="ct-resultado" style="font-size:.8rem;line-height:1.6;margin-top:.6rem"></div>'+
+    '<div style="display:flex;gap:.5rem;margin-top:1rem"><button class="btn outline sm" style="flex:1;justify-content:center" onclick="fecharContagemInsumo()">Cancelar</button><button class="btn sm" style="flex:1;justify-content:center" onclick="salvarContagemInsumo()">Salvar contagem</button></div></div>';
+  ov.addEventListener('click', function(e){ if(e.target===ov) fecharContagemInsumo(); });
+  document.body.appendChild(ov);
+  ['ct-sacos','ct-data'].forEach(function(x){ document.getElementById(x).addEventListener('input', previewContagemInsumo); });
+  setTimeout(function(){ var el=document.getElementById('ct-sacos'); if(el) el.focus(); },100);
+}
+function fecharContagemInsumo(){ var o=document.getElementById('modal-contagem-dyn'); if(o) o.parentNode.removeChild(o); _contagemInsumoId=null; }
+function previewContagemInsumo(){
+  var i=state.insumos.find(function(x){ return x.id===_contagemInsumoId; }); var el=document.getElementById('ct-resultado'); if(!i||!el) return;
+  var v=parseFloat(String(document.getElementById('ct-sacos').value).replace(',','.')), d=document.getElementById('ct-data').value;
+  if(!(v>=0) || !d){ el.innerHTML=''; return; }
+  var r=consumoRealInsumo(i, v, d); var usaKg=parseFloat(i.kgPorCabeca)>0;
+  if(!r){ el.innerHTML=''; return; }
+  var subst=contagensInsumo(i).some(function(x){ return x.data===d; }) ? '<div style="color:var(--clay);margin-bottom:.3rem">Já existe uma contagem nesta data: esta vai substituir a anterior.</div>' : '';
+  if(r.curto){ el.innerHTML=subst+'<span style="color:var(--clay)">Menos de 7 dias desde '+fmtDataBR(r.desde)+': a contagem será salva, mas é cedo para medir o consumo.</span>'; return; }
+  if(r.aumentou){ el.innerHTML=subst+'<span style="color:#C47F00">⚠️ Tem mais sacos que em '+fmtDataBR(r.desde)+' ('+fmtN(r.antes,1)+'). Se comprou mais, registre a compra em "Registrar Compra de Insumo". A contagem será salva sem medir o consumo.</span>'; return; }
+  var h='Desde '+fmtDataBR(r.desde)+' ('+Math.round(r.dias)+' dias): <strong>'+fmtN(r.usados,1)+' sacos</strong> usados = <strong>'+fmtN(r.sacosMes,1)+' sacos/mês</strong>';
+  if(r.kgCabMes!==null) h+='<br>Consumo real: <strong>'+fmtN(r.kgCabMes,2)+' kg por cabeça/mês</strong> (~'+Math.round(r.gDia)+' g/dia) · cadastro: '+(usaKg?fmtN(parseFloat(i.kgPorCabeca),2)+' kg':fmtN(parseFloat(i.consumoMensal)||0,1)+' sacos/mês');
+  h+='<label style="display:flex;gap:.5rem;align-items:flex-start;margin-top:.5rem"><input type="checkbox" id="ct-atualizar" checked style="margin-top:.2rem"> <span>Usar o consumo real nas previsões ('+(usaKg&&r.kgCabMes!==null?fmtN(r.kgCabMes,2)+' kg/cab/mês':fmtN(r.sacosMes,1)+' sacos/mês')+')</span></label>';
+  el.innerHTML=subst+h;
+}
+function salvarContagemInsumo(){
+  var i=state.insumos.find(function(x){ return x.id===_contagemInsumoId; }); if(!i) return;
+  var v=parseFloat(String(document.getElementById('ct-sacos').value).replace(',','.')), d=document.getElementById('ct-data').value;
+  if(!(v>=0)){ toast('Informe quantos sacos sobraram','error'); return; }
+  if(!d){ toast('Informe a data','error'); return; }
+  // Recontagem no mesmo dia substitui a anterior (e devolve o consumo que ela tinha trocado)
+  var mesmoDia=contagensInsumo(i).filter(function(x){ return x.data===d; });
+  if(mesmoDia.length){
+    var orig=mesmoDia[0];
+    if(orig.kgAntes!==undefined) i.kgPorCabeca=orig.kgAntes;
+    if(orig.consumoAntes!==undefined) i.consumoMensal=orig.consumoAntes;
+    i.contagens=contagensInsumo(i).filter(function(x){ return x.data!==d; });
+  }
+  var r=consumoRealInsumo(i, v, d), atualizar=!!(document.getElementById('ct-atualizar')||{}).checked;
+  var c={ id:Date.now(), data:d, sacos:v, estimado: Math.round(sacosRestantes(i)*10)/10 };
+  if(atualizar && r && !r.curto && !r.aumentou){
+    if(parseFloat(i.kgPorCabeca)>0 && r.kgCabMes!==null){ c.kgAntes=parseFloat(i.kgPorCabeca); i.kgPorCabeca=Math.round(r.kgCabMes*100)/100; }
+    else { c.consumoAntes=parseFloat(i.consumoMensal)||0; i.consumoMensal=Math.round(r.sacosMes*10)/10; }
+  }
+  i.contagens=contagensInsumo(i).concat([c]);
+  saveToFirebase(); fecharContagemInsumo();
+  toast('📏 Contagem salva: '+fmtN(v,1)+' sacos'+(c.kgAntes!==undefined?' · consumo ajustado para '+fmtN(i.kgPorCabeca,2)+' kg/cab/mês':(c.consumoAntes!==undefined?' · consumo ajustado para '+fmtN(i.consumoMensal,1)+' sacos/mês':'')));
+  renderSuplementacao(); try{ renderDashboard(); }catch(e){}
+}
+function desfazerContagemInsumo(id){
+  var i=state.insumos.find(function(x){ return x.id===id; }); if(!i) return;
+  var cs=contagensInsumo(i); if(!cs.length) return; var u=cs[cs.length-1];
+  confirmarModal('Desfazer a contagem de '+fmtDataBR(u.data)+' ('+fmtN(u.sacos,1)+' sacos)?'+((u.kgAntes!==undefined||u.consumoAntes!==undefined)?' O consumo do cadastro volta ao valor anterior.':''),'↩️','Desfazer',function(){
+    if(u.kgAntes!==undefined) i.kgPorCabeca=u.kgAntes;
+    if(u.consumoAntes!==undefined) i.consumoMensal=u.consumoAntes;
+    i.contagens=cs.slice(0,-1);
+    saveToFirebase(); toast('↩️ Contagem desfeita'); renderSuplementacao(); try{ renderDashboard(); }catch(e){}
+  });
+}
 function cabecaMesProprias(){
   var hoje=Date.now(), t=0;
   var meses=function(de,ate){ var a=de?new Date(de+'T00:00:00').getTime():NaN, b=ate?new Date(ate+'T00:00:00').getTime():hoje; return (isNaN(a)||isNaN(b))?0:Math.max(0,(b-a)/MS_MES); };
@@ -1943,9 +2037,14 @@ function receitaProjetadaVenda(pesoPadrao, preco, fatorPeso){
     return a + l.qtd*pf*preco;
   },0);
 }
+// Contagens de estoque (📏 Conferir estoque): o restante parte da última contagem, não da compra
+function contagensInsumo(i){ var c=i&&i.contagens; c=c?(Array.isArray(c)?c:Object.values(c)):[]; return c.filter(function(x){ return x && x.data; }).sort(function(a,b){ return a.data.localeCompare(b.data) || (a.id-b.id); }); }
+function ultimaContagem(i){ var hojeIso=new Date().toISOString().slice(0,10); var cs=contagensInsumo(i).filter(function(x){ return x.data<=hojeIso; }); return cs.length?cs[cs.length-1]:null; }
 function sacosRestantes(i){
   var qtd=parseFloat(i.qtd)||0;
   var consumo=consumoEfetivo(i);
+  var uc=ultimaContagem(i);
+  if(uc){ var base=parseFloat(uc.sacos)||0; if(consumo<=0) return base; var dC=Math.max(0,(new Date()-new Date(uc.data+'T00:00:00'))/(1000*60*60*24)); return Math.max(0, base-(dC/30.44)*consumo); }
   if(!i.data||consumo<=0) return qtd;
   var inicio=new Date(i.data+'T00:00:00'), hoje=new Date();
   if(isNaN(inicio.getTime())) return qtd;
@@ -2637,8 +2736,10 @@ function renderSuplementacao(){
       if(perfil==='dono') html+='<div>Custo/mês: <strong style="color:var(--text)">'+fmt(consumoEfetivo(i)*i.preco)+'</strong></div>';
       html+='</div>';
       html+='<div style="font-size:.7rem;color:var(--clay);margin-top:.3rem">Início: '+(i.data?new Date(i.data+'T00:00:00').toLocaleDateString('pt-BR'):'—')+'</div>';
+      var ucI=ultimaContagem(i);
+      if(ucI) html+='<div style="font-size:.72rem;color:var(--clay);margin-top:.2rem">📏 Contado em '+fmtDataBR(ucI.data)+': <strong style="color:var(--text)">'+fmtN(ucI.sacos,1)+' sacos</strong>'+(ucI.estimado!==undefined?' (o app estimava '+fmtN(ucI.estimado,1)+')':'')+(perfil==='dono'?' · <a href="#" style="color:var(--clay)" onclick="desfazerContagemInsumo('+i.id+');return false;">desfazer</a>':'')+'</div>';
       html+='<div class="progress-bar" style="margin-top:.4rem"><div class="progress-fill'+(cor==='green'?' green':'')+'" style="width:'+pct+'%"></div></div>';
-      if(perfil==='dono') html+='<div style="display:flex;gap:.5rem;margin-top:.6rem"><button style="flex:1;padding:.4rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--text)111;font-size:.8rem;cursor:pointer" onclick="editarInsumo('+i.id+')">✏️ Editar</button><button style="flex:1;padding:.4rem;background:rgba(192,57,43,.2);border:1px solid #C0392B;border-radius:8px;color:#e74c3c;font-size:.8rem;cursor:pointer" onclick="deletarInsumo('+i.id+')">🗑️ Deletar</button></div>';
+      if(perfil==='dono') html+='<div style="display:flex;gap:.5rem;margin-top:.6rem"><button style="flex:1;padding:.4rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;color:var(--text)111;font-size:.8rem;cursor:pointer" onclick="editarInsumo('+i.id+')">✏️ Editar</button><button style="flex:1;padding:.4rem;background:rgba(255,255,255,.05);border:1px solid var(--gold);border-radius:8px;color:var(--text);font-size:.8rem;cursor:pointer" onclick="abrirContagemInsumo('+i.id+')">📏 Conferir</button><button style="flex:1;padding:.4rem;background:rgba(192,57,43,.2);border:1px solid #C0392B;border-radius:8px;color:#e74c3c;font-size:.8rem;cursor:pointer" onclick="deletarInsumo('+i.id+')">🗑️ Deletar</button></div>';
       html+='</div>';
     });
     if(perfil==='dono') html+='<div class="result-row total"><span class="label">Custo Total/mês</span><span class="value pos">'+fmt(totalSupMensal())+'</span></div>';
@@ -3019,7 +3120,7 @@ function salvarInsumo(){
     consumoMensal:parseFloat(document.getElementById('s-consumo').value)||0,
     data:document.getElementById('s-data').value||new Date().toISOString().split('T')[0]};
   var eid=document.getElementById('s-nome').dataset.editId;
-  if(eid){var idx=state.insumos.findIndex(function(i){return i.id==eid;});if(idx!==-1){ins.id=parseInt(eid);state.insumos[idx]=ins;}delete document.getElementById('s-nome').dataset.editId;}
+  if(eid){var idx=state.insumos.findIndex(function(i){return i.id==eid;});if(idx!==-1){ins.id=parseInt(eid);if(state.insumos[idx].contagens) ins.contagens=contagensInsumo(state.insumos[idx]);state.insumos[idx]=ins;}delete document.getElementById('s-nome').dataset.editId;}
   else state.insumos.push(ins);
   saveToFirebase();toast('✅ Insumo salvo!');['s-nome','s-qtd','s-kg-saco','s-preco','s-consumo','s-data'].forEach(function(id){document.getElementById(id).value='';});renderSuplementacao();
 }
