@@ -924,6 +924,8 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
     <!-- MAPA -->
     <div id="mapa" class="section">
       <div id="mapa-resumo-tropas"></div>
+      <div id="mapa-aviso-mae" class="card" style="display:none;padding:.7rem .9rem;font-size:.8rem;color:var(--clay)">🗺️ O desenho do mapa é da <strong style="color:var(--text)">Minha Fazenda</strong>. Aqui na Fazenda da Mãe as tropas aparecem na lista abaixo, com as mangas dela (⚙️ Config → Mangas).</div>
+      <div id="mapa-desenho">
       <div class="mapa-block-label">🌿 Área A — 14 alqueires</div>
       <div class="card" style="padding:.75rem;overflow:hidden">
         <svg id="mapa-bloco-a" viewBox="0 0 340 300" width="100%" height="auto"></svg>
@@ -944,6 +946,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
           <div style="display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--clay)"><div style="width:12px;height:12px;border-radius:3px;background:var(--red-light);border:1.5px solid var(--red)"></div>Atenção</div>
           <div style="display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--clay)"><div style="width:12px;height:12px;border-radius:3px;background:var(--green-light);border:1.5px solid var(--green-mid)"></div>Vazia</div>
         </div>
+      </div>
       </div>
       <div class="card"><div class="card-title">🐂 Tropas · onde o gado está</div><div id="tabela-tropas-mapa"></div></div>
     </div>
@@ -1091,7 +1094,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-11-29a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-03a</div>
   </main>
 </div>
 
@@ -1336,16 +1339,37 @@ var auth = firebase.auth();
 // Firebase Auth — passwords managed by Firebase Authentication
 var senhaVaqueiroCarregada = true;
 
-// Carrega nomes das mangas do Firebase
-db.ref('config/mangas').once('value').then(function(snap){
-  if(snap.val() && Array.isArray(snap.val()) && snap.val().length > 0){
-    MANGAS_NOMES = snap.val();
-  } else {
-    // Save defaults to Firebase so they persist
-    db.ref('config/mangas').set(MANGAS_NOMES).catch(function(){});
-  }
+// Nomes das mangas — separados por fazenda (Minha: config/mangas; Mãe: config/mangas_fazenda_mae)
+var MANGAS_PADRAO = null; // cópia da lista padrão (Minha Fazenda), preenchida após a declaração de MANGAS_NOMES
+var _mangasSalvas = false;
+function mangasPath(){ return fazendaAtiva === 'mae' ? 'config/mangas_fazenda_mae' : 'config/mangas'; }
+// Fazenda da Mãe sem lista salva: usa as mangas que aparecem nos lotes/tropas dela
+function mangasEmUso(){
+  var vistos = [];
+  (state.lotes||[]).concat(state.tropas||[]).forEach(function(x){ if(x && x.manga && vistos.indexOf(x.manga) < 0) vistos.push(x.manga); });
+  return vistos;
+}
+function carregarMangas(){
+  var path = mangasPath();
+  _mangasSalvas = false;
+  MANGAS_NOMES = fazendaAtiva === 'mae' ? mangasEmUso() : (MANGAS_PADRAO || MANGAS_NOMES).slice();
   atualizarSelectMangas();
-});
+  db.ref(path).once('value').then(function(snap){
+    if(path !== mangasPath()) return; // trocou de fazenda no meio
+    var v = snap.val();
+    if(v && !Array.isArray(v)) v = Object.values(v);
+    if(v && v.length > 0){
+      MANGAS_NOMES = v; _mangasSalvas = true;
+    } else if(fazendaAtiva !== 'mae'){
+      // Minha Fazenda: grava a lista padrão (comportamento antigo)
+      db.ref(path).set(MANGAS_NOMES).catch(function(){});
+      _mangasSalvas = true;
+    } else {
+      MANGAS_NOMES = mangasEmUso();
+    }
+    atualizarSelectMangas();
+  }).catch(function(){});
+}
 
 // Prazo do Dashboard — salvo separado por fazenda; carregado após o login (ver startListening)
 var _prazoRef = null;
@@ -1605,6 +1629,7 @@ function salvarPrazoDashboard(){
 // Estado
 var state = { lotes:[], insumos:[], custos:[], animais:[], pagamentos:[], tropas:[] };
 var MANGAS_NOMES = ['Manga da Chegada','Manga do Meio','Manga do Alto','Manga da Pedra','Manga da Bananeira','Atrás do Curral','Bambu','Quicui','Baixada'];
+MANGAS_PADRAO = MANGAS_NOMES.slice();
 var prazoDashboard = 10;
 var perfil = null; // 'dono' ou 'vaqueiro'
 var fazendaAtiva = 'minha'; // 'minha' ou 'mae'
@@ -2146,6 +2171,9 @@ function startListening(){
   carregarCustoTerra();
   carregarSuplEpoca();
   carregarChuva(false);
+  carregarMangas();
+  loadNotas();
+  loadAlertas();
   // Force logout listener — checks if other sessions were terminated
   var minhaSessaoId = localStorage.getItem('fazenda_sessao_id');
 
@@ -2183,8 +2211,8 @@ function startListening(){
   db.ref('fazenda').off();
   db.ref('fazenda_mae').off();
 
-  // Listen for vaqueiro solicitacoes — notify dono in real time
-  if(perfil === 'dono'){
+  // Listen for vaqueiro solicitacoes — notify dono in real time (vaqueiro só trabalha na Minha Fazenda)
+  if(perfil === 'dono' && fazendaAtiva !== 'mae'){
     db.ref('fazenda_notif_solicitacao').on('value', function(snap){
       var d = snap.val();
       if(!d || !d.ts) return;
@@ -2198,8 +2226,8 @@ function startListening(){
     });
   }
 
-  // Listen for vaqueiro check-ins — notify dono in real time
-  if(perfil === 'dono'){
+  // Listen for vaqueiro check-ins — notify dono in real time (vaqueiro só trabalha na Minha Fazenda)
+  if(perfil === 'dono' && fazendaAtiva !== 'mae'){
     db.ref('fazenda_notif_checkin').on('value', function(snap){
       var d = snap.val();
       if(!d || !d.ts) return;
@@ -2229,6 +2257,7 @@ function startListening(){
       state.tropas.forEach(function(t){ if(t.parcelas&&!Array.isArray(t.parcelas)) t.parcelas=Object.values(t.parcelas); if(!t.parcelas) t.parcelas=[]; if(t.historico&&!Array.isArray(t.historico)) t.historico=Object.values(t.historico); });
       dadosCarregados = true;
       if(migrarTropas()) saveToFirebase();
+      if(fazendaAtiva === 'mae' && !_mangasSalvas){ MANGAS_NOMES = mangasEmUso(); atualizarSelectMangas(); }
       renderAll();
     } else {
       // Fazenda vazia — começa do zero
@@ -2315,6 +2344,7 @@ function entrar(p){
   state = { lotes:[], insumos:[], custos:[], animais:[], baixas:[], pesagens:[], vendas:[], trocas:[], pagamentos:[], tropas:[] };
   stateNotas = { todos:[], notas:[], vacinas:[], lembretes:[] };
   stateAlertas = [];
+  _notasCarregadas = false; _alertasCarregados = false;
   renderAll();
   startListening();
   if(p==='vaqueiro'){
@@ -3881,7 +3911,7 @@ function renderLembretes(){
     h += '<div style="flex:1">';
     h += '<div style="display:flex;justify-content:space-between;align-items:flex-start">';
     h += '<strong style="font-size:.88rem;color:var(--text);'+doneStyle+'">'+l.titulo+lockIcon+'</strong>';
-    if(perfil==='dono') h += '<button onclick="deletarLembrete('+l.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem;flex-shrink:0;margin-left:.5rem">🗑️</button>';
+    if(perfil==='dono') h += '<span style="display:flex;gap:.35rem;flex-shrink:0;margin-left:.5rem">'+btnMoverFazenda('lembretes', l.id)+'<button onclick="deletarLembrete('+l.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">🗑️</button></span>';
     h += '</div>';
     h += '<div style="font-size:.75rem;color:var(--clay);margin-top:.25rem">📅 '+df+hora+'</div>';
     if(badge) h += '<div style="margin-top:.3rem">'+badge+'</div>';
@@ -3950,22 +3980,42 @@ function renderCalendario(){
 }
 
 
-var stateNotas = { todos: [], notas: [], vacinas: [] };
+var stateNotas = { todos: [], notas: [], vacinas: [], lembretes: [] };
+
+// Notas e alertas separados por fazenda.
+// Minha Fazenda continua em 'fazenda_notas' / 'fazenda_alertas' (onde tudo já estava);
+// Fazenda da Mãe usa 'fazenda_mae_notas' / 'fazenda_mae_alertas'.
+function notasPath(prefix){ return (prefix || getFirebasePrefix()) + '_notas'; }
+function alertasPath(prefix){ return (prefix || getFirebasePrefix()) + '_alertas'; }
+var _notasCarregadas = false;
+function listaFb(v){ return Array.isArray(v) ? v.filter(function(x){ return x; }) : (v ? Object.values(v) : []); }
 
 function saveNotas(){
-  db.ref('fazenda_notas').set(stateNotas)
+  // Não grava antes de ler o que já existe (evita apagar notas salvas por outro aparelho)
+  if(!_notasCarregadas) return; // loadNotas junta o que foi criado antes de carregar e salva
+  db.ref(notasPath()).set(stateNotas)
     .catch(function(e){ toast('Erro ao salvar nota: '+e.message,'error'); });
 }
 
 function loadNotas(){
-  db.ref('fazenda_notas').once('value').then(function(snap){
+  var path = notasPath();
+  db.ref(path).once('value').then(function(snap){
+    if(path !== notasPath()) return; // trocou de fazenda no meio
     var d = snap.val();
+    var antes = _notasCarregadas ? null : stateNotas; // itens criados antes da 1ª leitura
+    _notasCarregadas = true;
+    stateNotas = { todos:[], notas:[], vacinas:[], lembretes:[] };
     if(d){
       stateNotas.todos     = Array.isArray(d.todos)     ? d.todos     : (d.todos     ? Object.values(d.todos)     : []);
       stateNotas.notas     = Array.isArray(d.notas)     ? d.notas     : (d.notas     ? Object.values(d.notas)     : []);
       stateNotas.vacinas   = Array.isArray(d.vacinas)   ? d.vacinas   : (d.vacinas   ? Object.values(d.vacinas)   : []);
       stateNotas.lembretes = Array.isArray(d.lembretes) ? d.lembretes : (d.lembretes ? Object.values(d.lembretes) : []);
     }
+    var juntou = false;
+    if(antes) ['todos','notas','vacinas','lembretes'].forEach(function(k){
+      (antes[k]||[]).forEach(function(it){ if(it && !stateNotas[k].some(function(x){ return x.id===it.id; })){ stateNotas[k].push(it); juntou = true; } });
+    });
+    if(juntou) saveNotas();
     renderNotas();
   });
 }
@@ -3992,6 +4042,7 @@ function renderTodos(){
     h += '<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--border)">';
     h += '<input type="checkbox"'+(t.done?' checked':'')+' onchange="toggleTodo('+t.id+')" style="width:18px;height:18px;cursor:pointer;accent-color:var(--green)">';
     h += '<span style="flex:1;font-size:.85rem;text-decoration:'+done+';color:var(--text)">'+t.texto+lockIcon+'</span>';
+    h += btnMoverFazenda('todos', t.id);
     if(perfil==='dono') h += '<button onclick="deletarTodo('+t.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">🗑️</button>';
     h += '</div>';
   });
@@ -4031,7 +4082,7 @@ function renderNotasLivres(){
     h += '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.85rem;margin-bottom:.6rem">';
     h += '<div style="display:flex;justify-content:space-between;align-items:flex-start">';
     h += '<strong style="font-size:.88rem;color:var(--text)">'+n.titulo+lockIcon+'</strong>';
-    if(perfil==='dono') h += '<div style="display:flex;gap:.35rem;flex-shrink:0;margin-left:.5rem"><button onclick="editarNota('+n.id+')" style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">✏️</button><button onclick="deletarNota('+n.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">🗑️</button></div>';
+    if(perfil==='dono') h += '<div style="display:flex;gap:.35rem;flex-shrink:0;margin-left:.5rem">'+btnMoverFazenda('notas', n.id)+'<button onclick="editarNota('+n.id+')" style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">✏️</button><button onclick="deletarNota('+n.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">🗑️</button></div>';
     h += '</div>';
     h += '<div style="font-size:.82rem;color:var(--text2);margin-top:.35rem;white-space:pre-wrap">'+n.texto+'</div>';
     var df = n.data ? new Date(n.data).toLocaleDateString('pt-BR') : '';
@@ -4114,6 +4165,7 @@ function renderVacinas(){
     h += '<strong style="font-size:.88rem;color:var(--text)">💉 '+v.nome+lockIcon+'</strong>';
     h += '<div style="display:flex;gap:.35rem;align-items:center">';
     if(statusTxt) h += '<span class="badge '+cor+'">'+statusTxt+'</span>';
+    h += btnMoverFazenda('vacinas', v.id);
     if(perfil==='dono') h += '<button onclick="deletarVacina('+v.id+')" style="background:var(--red-light);border:none;border-radius:6px;color:var(--red);padding:.2rem .5rem;cursor:pointer;font-size:.75rem">🗑️</button>';
     h += '</div></div>';
     h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.25rem;font-size:.75rem;color:var(--clay)">';
@@ -4470,8 +4522,8 @@ function atualizarSelectMangas(){
 }
 
 function salvarNomesMangas(){
-  db.ref('config/mangas').set(MANGAS_NOMES)
-    .then(function(){ toast('✅ Nomes das mangas salvos!'); })
+  db.ref(mangasPath()).set(MANGAS_NOMES)
+    .then(function(){ _mangasSalvas = true; toast('✅ Nomes das mangas salvos!'); })
     .catch(function(e){ toast('Erro: '+e.message,'error'); });
 }
 
@@ -5986,19 +6038,66 @@ function initNotificacoes(){
 
 // ===== ALERTAS PERSONALIZADOS =====
 var stateAlertas = [];
+var _alertasCarregados = false;
 
 function loadAlertas(){
-  db.ref('fazenda_alertas').once('value').then(function(snap){
-    var d = snap.val();
-    stateAlertas = d ? (Array.isArray(d) ? d : Object.values(d)) : [];
+  var path = alertasPath();
+  db.ref(path).once('value').then(function(snap){
+    if(path !== alertasPath()) return; // trocou de fazenda no meio
+    var antes = _alertasCarregados ? [] : stateAlertas;
+    stateAlertas = listaFb(snap.val());
+    _alertasCarregados = true;
+    var juntou = false;
+    antes.forEach(function(it){ if(it && !stateAlertas.some(function(x){ return x.id===it.id; })){ stateAlertas.push(it); juntou = true; } });
+    if(juntou) saveAlertas();
     renderAlertas();
     popularSelectsAlertas();
   });
 }
 
 function saveAlertas(){
-  db.ref('fazenda_alertas').set(stateAlertas)
+  if(!_alertasCarregados) return; // loadAlertas junta o que foi criado antes de carregar e salva
+  db.ref(alertasPath()).set(stateAlertas)
     .catch(function(e){ toast('Erro ao salvar alerta','error'); });
+}
+
+// ===== MOVER NOTA/ALERTA PARA A OUTRA FAZENDA =====
+function outraFazendaPrefix(){ return fazendaAtiva === 'mae' ? 'fazenda' : 'fazenda_mae'; }
+function outraFazendaNome(){ return fazendaAtiva === 'mae' ? 'Minha Fazenda' : 'Fazenda da Mãe'; }
+function btnMoverFazenda(tipo, id){
+  if(perfil !== 'dono') return '';
+  return '<button onclick="moverParaOutraFazenda(\''+tipo+'\','+id+')" title="Mover para a '+outraFazendaNome()+'" style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.2rem .45rem;cursor:pointer;font-size:.72rem;white-space:nowrap">↪ '+(fazendaAtiva==='mae'?'Minha':'Mãe')+'</button>';
+}
+var NOMES_TIPO_NOTA = { todos:'a tarefa', notas:'a nota', vacinas:'a vacina', lembretes:'o lembrete', alertas:'o alerta' };
+function moverParaOutraFazenda(tipo, id){
+  var ehAlerta = tipo === 'alertas';
+  if(ehAlerta ? !_alertasCarregados : !_notasCarregadas) return toast('Aguarde carregar…','error');
+  var lista = ehAlerta ? stateAlertas : (stateNotas[tipo] || []);
+  var item = lista.find(function(x){ return x.id === id; });
+  if(!item) return;
+  var titulo = item.titulo || item.texto || item.nome || item.descricao || '';
+  var aviso = ehAlerta ? ' Depois confira se o alerta aponta para um insumo ou lote que existe lá.' : '';
+  confirmarModal('Mover '+NOMES_TIPO_NOTA[tipo]+' "'+titulo+'" para a '+outraFazendaNome()+'?'+aviso, '↪', 'Mover', function(){
+    var origemPath = ehAlerta ? alertasPath() : notasPath();
+    var destPath = ehAlerta ? alertasPath(outraFazendaPrefix()) : notasPath(outraFazendaPrefix()) + '/' + tipo;
+    var destNome = outraFazendaNome();
+    // 1º grava no destino; só tira daqui depois que o destino confirmou (não perde nada se der erro no meio)
+    db.ref(destPath).once('value').then(function(snap){
+      var dest = listaFb(snap.val());
+      if(!dest.some(function(x){ return x.id === item.id; })) dest.push(JSON.parse(JSON.stringify(item)));
+      return db.ref(destPath).set(dest);
+    }).then(function(){
+      if((ehAlerta ? alertasPath() : notasPath()) !== origemPath) return; // trocou de fazenda no meio
+      if(ehAlerta){
+        stateAlertas = stateAlertas.filter(function(x){ return x.id !== id; });
+        saveAlertas(); renderAlertas();
+      } else {
+        stateNotas[tipo] = (stateNotas[tipo]||[]).filter(function(x){ return x.id !== id; });
+        saveNotas(); renderNotas();
+      }
+      toast('↪ Movido para a '+destNome);
+    }).catch(function(e){ toast('Erro ao mover: '+e.message+' — nada foi apagado.','error'); });
+  });
 }
 
 function popularSelectsAlertas(){
@@ -6152,6 +6251,7 @@ function renderAlertas(){
     html += '</div>';
     html += '<div style="display:flex;gap:.35rem;margin-left:.5rem">';
     html += '<button class="toggle'+(a.ativo?' on':'')+'" style="width:36px;height:20px" data-aid="'+a.id+'" onclick="toggleAlertaAtivo('+a.id+')"></button>';
+    html += btnMoverFazenda('alertas', a.id);
     html += '<button onclick="deletarAlerta('+a.id+')" style="background:var(--red-light);border:1px solid var(--red);border-radius:6px;color:var(--red);padding:.2rem .5rem;font-size:.75rem;cursor:pointer">🗑️</button>';
     html += '</div></div></div>';
   });
@@ -6438,13 +6538,26 @@ function renderSVGBloco(svgId, mangas, viewH){
 function renderMapa(){
   var ts=tropasAtivas(); var cab=ts.reduce(function(a,t){return a+tropaQtd(t);},0);
   var mover=ts.filter(function(t){ if(!t.mangaData||!t.mangaDias) return false; return t.mangaDias-Math.floor((Date.now()-new Date(t.mangaData+'T00:00:00'))/86400000)<=0; }).length;
-  var todasMangas=[].concat(MAPA_CONFIG.a,MAPA_CONFIG.b,MAPA_CONFIG.c); var ocupadas=todasMangas.filter(function(m){ return getMangaStatus(m.id).lotes.length>0; }).length;
-  var foraMapa=ts.filter(function(t){ return !t.manga || !todasMangas.some(function(m){ return getMangaId(t.manga)===m.id; }); });
+  var ehMae = fazendaAtiva === 'mae';
+  var dz=document.getElementById('mapa-desenho'); if(dz) dz.style.display = ehMae ? 'none' : '';
+  var av=document.getElementById('mapa-aviso-mae'); if(av) av.style.display = ehMae ? '' : 'none';
+  var todasMangas, ocupadas, foraMapa;
+  if(ehMae){
+    // Fazenda da Mãe: sem desenho — conta pelas mangas dela
+    todasMangas = MANGAS_NOMES.slice();
+    ocupadas = todasMangas.filter(function(n){ return ts.some(function(t){ return t.manga===n; }); }).length;
+    foraMapa = [];
+  } else {
+    todasMangas=[].concat(MAPA_CONFIG.a,MAPA_CONFIG.b,MAPA_CONFIG.c); ocupadas=todasMangas.filter(function(m){ return getMangaStatus(m.id).lotes.length>0; }).length;
+    foraMapa=ts.filter(function(t){ return !t.manga || !todasMangas.some(function(m){ return getMangaId(t.manga)===m.id; }); });
+  }
   var r=document.getElementById('mapa-resumo-tropas');
   if(r) r.innerHTML='<div class="card" style="padding:.7rem .9rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-size:.82rem"><span>🐂 <strong>'+ts.length+'</strong> tropas</span><span>🐄 <strong>'+cab+'</strong> cabeças</span><span>🌿 <strong>'+ocupadas+'</strong> de '+todasMangas.length+' mangas ocupadas</span>'+(mover?'<span class="badge red">'+mover+' para mover</span>':'<span class="badge green">tudo no prazo</span>')+(foraMapa.length?'<span class="badge yellow">'+foraMapa.length+' fora do mapa</span>':'')+'</div>';
-  renderSVGBloco('mapa-bloco-a', MAPA_CONFIG.a, 290);
-  renderSVGBloco('mapa-bloco-b', MAPA_CONFIG.b, 170);
-  renderSVGBloco('mapa-bloco-c', MAPA_CONFIG.c, 290);
+  if(!ehMae){
+    renderSVGBloco('mapa-bloco-a', MAPA_CONFIG.a, 290);
+    renderSVGBloco('mapa-bloco-b', MAPA_CONFIG.b, 170);
+    renderSVGBloco('mapa-bloco-c', MAPA_CONFIG.c, 290);
+  }
   var el=document.getElementById('tabela-tropas-mapa'); if(el){ var tmp=document.getElementById('tabela-tropas'); renderTropasEm(el); }
 }
 function irParaTropa(id){ var el=document.getElementById('tropa-card-'+id); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.style.outline='3px solid var(--gold)'; setTimeout(function(){ el.style.outline=''; },1800); } }
@@ -6648,6 +6761,7 @@ function selecionarFazenda(qual){
   state = { lotes:[], insumos:[], custos:[], animais:[], baixas:[], pesagens:[], vendas:[], trocas:[], pagamentos:[], tropas:[] };
   stateNotas = { todos:[], notas:[], vacinas:[], lembretes:[] };
   stateAlertas = [];
+  _notasCarregadas = false; _alertasCarregados = false;
 
   // Detach Firebase listeners
   db.ref('fazenda').off();
@@ -6745,6 +6859,7 @@ function verificarCheckinVaqueiro(){
 function renderCheckins(){
   var el = document.getElementById('checkins-list');
   if(!el) return;
+  if(fazendaAtiva === 'mae'){ el.innerHTML = '<div style="color:var(--clay);font-size:.82rem">O vaqueiro trabalha só na Minha Fazenda.</div>'; return; }
   el.innerHTML = '<div style="color:var(--clay);font-size:.82rem">🔄 Carregando...</div>';
 
   var hoje = new Date();
