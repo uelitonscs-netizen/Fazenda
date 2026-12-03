@@ -338,10 +338,12 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
       <span class="sync-dot" id="sync-dot" title="Status sincronização"></span>
       <button id="btn-tema" onclick="toggleTema()" title="Alternar tema" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--header-text);border-radius:8px;padding:.25rem .5rem;font-size:.8rem;cursor:pointer">🌙</button>
       <span class="perfil-badge" id="perfil-badge">—</span>
+      <button id="btn-trocar-fazenda" onclick="trocarFazenda()" title="Trocar de fazenda sem sair da conta" style="display:none;background:rgba(212,168,83,.25);border:1px solid rgba(212,168,83,.55);color:var(--header-text);border-radius:8px;padding:.25rem .55rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap">⇄ Mãe</button>
       <button class="sair-btn" id="btn-sair">Sair</button>
     </div>
   </header>
 
+  <div id="faixa-fazenda-mae" style="display:none;background:#F0B429;color:#2C1810;text-align:center;font-size:.8rem;font-weight:700;padding:.35rem .75rem">👩 Você está na Fazenda da Mãe — toque em ⇄ Minha para voltar</div>
   <nav id="main-nav"></nav>
 
   <main>
@@ -1094,7 +1096,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-03a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-03b</div>
   </main>
 </div>
 
@@ -2334,10 +2336,7 @@ function entrar(p){
   }
   document.getElementById('login-screen').style.display='none';
   document.getElementById('app-screen').style.display='block';
-  var badge=document.getElementById('perfil-badge');
-  var fazendaLabel = fazendaAtiva==='mae' ? ' · Mãe' : '';
-  badge.textContent=p==='dono'?'👨‍🌾 Dono'+fazendaLabel:'🤠 Vaqueiro';
-  badge.className='perfil-badge '+(p==='dono'?'dono':'vaqueiro');
+  atualizarBadgeFazenda();
   buildNav();
   applyPerfilUI();
   // Reset state before loading correct fazenda data
@@ -2357,6 +2356,12 @@ function entrar(p){
 }
 function sair(){
   perfil=null;
+  // Se estava na Fazenda da Mãe pelo botão ⇄, volta para a conta principal e sai das duas
+  pararOuvintesFazenda();
+  db = dbPrincipal;
+  if(authMae) authMae.signOut().catch(function(){});
+  document.getElementById('btn-trocar-fazenda').style.display='none';
+  document.getElementById('faixa-fazenda-mae').style.display='none';
   encerrarSessaoAtual();
   try { localStorage.removeItem('fazenda_perfil'); } catch(e){}
   auth.signOut().catch(function(){});
@@ -2492,7 +2497,7 @@ function renderDashboard(){
   if(totalTerceiros>0) subParts.push(totalTerceiros+' terceiro'+(totalTerceiros>1?'s':''));
   if(totalCriaTerra>0) subParts.push(totalCriaTerra+' cria da terra');
   var kpiSub = subParts.join(' · ');
-  var custoTotal=state.lotes.reduce(function(a,l){return a+(l.qtd*l.pesoEntrada*l.precoCompra);},0);
+  var custoTotal=state.lotes.reduce(function(a,l){return a+((l.qtd||0)*(l.pesoEntrada||0)*(l.precoCompra||0));},0);
   var estoqueTotal=state.insumos.reduce(function(a,i){return a+(i.qtd*i.preco);},0);
   var custoMes=custoMensalTotal();
 
@@ -6782,6 +6787,128 @@ function selecionarFazenda(qual){
 
 function getFirebasePrefix(){
   return fazendaAtiva === 'mae' ? 'fazenda_mae' : 'fazenda';
+}
+
+// ===== TROCAR DE FAZENDA SEM SAIR DA CONTA (só o Dono da Minha Fazenda) =====
+// A Fazenda da Mãe é aberta com a conta dela numa 2ª sessão do Firebase ('mae'),
+// do mesmo jeito que quando ela faz login — a conta do Dono continua logada.
+var dbPrincipal = db, appMae = null, authMae = null, _trocandoFazenda = false;
+function podeTrocarFazenda(){
+  var u = auth.currentUser;
+  return perfil === 'dono' && !!u && u.email === 'dono@fazenda.com';
+}
+function getAuthMae(){
+  if(!appMae){
+    try { appMae = firebase.app('mae'); } catch(e){ appMae = firebase.initializeApp(firebaseConfig, 'mae'); }
+    authMae = appMae.auth();
+  }
+  return authMae;
+}
+function esperarUsuarioMae(cb){
+  var a = getAuthMae();
+  if(a.currentUser) return cb(a.currentUser);
+  var feito = false, un = null;
+  un = a.onAuthStateChanged(function(u){
+    if(feito) return; feito = true;
+    setTimeout(function(){ if(un) un(); }, 0);
+    cb(u);
+  });
+}
+function atualizarBadgeFazenda(){
+  var badge = document.getElementById('perfil-badge');
+  var btn = document.getElementById('btn-trocar-fazenda');
+  var faixa = document.getElementById('faixa-fazenda-mae');
+  var troca = podeTrocarFazenda();
+  if(badge){
+    var fazendaLabel = fazendaAtiva==='mae' ? ' · Mãe' : '';
+    badge.textContent = perfil==='dono' ? (troca ? '👨‍🌾 Dono' : '👨‍🌾 Dono'+fazendaLabel) : '🤠 Vaqueiro';
+    badge.className = 'perfil-badge '+(perfil==='dono'?'dono':'vaqueiro');
+  }
+  if(btn){ btn.style.display = troca ? '' : 'none'; btn.textContent = fazendaAtiva==='mae' ? '⇄ Minha' : '⇄ Mãe'; }
+  if(faixa) faixa.style.display = (troca && fazendaAtiva==='mae') ? '' : 'none';
+}
+function pararOuvintesFazenda(){
+  ['fazenda','fazenda_mae','fazenda_sessoes','config/forceLogout','fazenda_notif_solicitacao','fazenda_notif_checkin'].forEach(function(p){
+    try { db.ref(p).off(); } catch(e){}
+  });
+}
+// Grava AGORA o que estava esperando (os 800 ms do salvamento), ainda na fazenda atual
+function salvarPendenteAgora(){
+  if(!_saveTimer) return Promise.resolve();
+  clearTimeout(_saveTimer); _saveTimer = null;
+  if(!dadosCarregados) return Promise.resolve();
+  setSyncStatus('sync'); salvandoFirebase = true;
+  var ref = db.ref(getFirebasePrefix());
+  return ref.set(state).then(function(){ salvandoFirebase = false; setSyncStatus('ok'); },
+    function(e){ salvandoFirebase = false; setSyncStatus('off'); throw e; });
+}
+function trocarFazenda(){
+  if(!podeTrocarFazenda() || _trocandoFazenda) return;
+  if(fazendaAtiva === 'mae') return aplicarTrocaFazenda('minha', dbPrincipal);
+  _trocandoFazenda = true;
+  esperarUsuarioMae(function(u){
+    _trocandoFazenda = false;
+    if(u && u.email === 'mae@fazenda.com') aplicarTrocaFazenda('mae', appMae.database());
+    else pedirSenhaMae();
+  });
+}
+function aplicarTrocaFazenda(qual, novoDb){
+  _trocandoFazenda = true;
+  var fechar = document.getElementById('modal-senha-mae'); if(fechar) fechar.parentNode.removeChild(fechar);
+  salvarPendenteAgora().then(function(){
+    pararOuvintesFazenda();
+    db = novoDb;
+    fazendaAtiva = qual; // não grava em localStorage: ao abrir o app, o Dono sempre começa na Minha Fazenda
+    state = { lotes:[], insumos:[], custos:[], animais:[], baixas:[], pesagens:[], vendas:[], trocas:[], pagamentos:[], tropas:[] };
+    stateNotas = { todos:[], notas:[], vacinas:[], lembretes:[] };
+    stateAlertas = [];
+    _notasCarregadas = false; _alertasCarregados = false;
+    dadosCarregados = false; // nada grava até os dados da outra fazenda chegarem
+    atualizarBadgeFazenda();
+    renderAll();
+    startListening();
+    showSectionById('dashboard');
+    window.scrollTo(0,0);
+    _trocandoFazenda = false;
+    toast(qual === 'mae' ? '👩 Fazenda da Mãe' : '🏠 Minha Fazenda');
+  }).catch(function(e){
+    _trocandoFazenda = false;
+    toast('Não troquei de fazenda: erro ao salvar ('+(e&&e.message?e.message:e)+'). Tente de novo.', 'error');
+  });
+}
+function pedirSenhaMae(){
+  var ex = document.getElementById('modal-senha-mae'); if(ex) ex.parentNode.removeChild(ex);
+  window.scrollTo(0,0);
+  var ov = document.createElement('div');
+  ov.id = 'modal-senha-mae';
+  ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:var(--card);border-radius:16px;padding:1.5rem;width:90%;max-width:340px;box-sizing:border-box';
+  bx.innerHTML = '<div style="font-weight:700;font-size:1rem;margin-bottom:.4rem;color:var(--text)">👩 Fazenda da Mãe</div>'+
+    '<div style="font-size:.8rem;color:var(--clay);margin-bottom:1rem">Digite a senha da conta da sua mãe. É só desta vez: depois o botão ⇄ troca direto, sem sair da sua conta.</div>'+
+    '<div class="field" style="margin-bottom:1rem"><label>Senha da Fazenda da Mãe</label><input id="senha-mae-input" type="password" autocomplete="current-password"></div>'+
+    '<div style="display:flex;gap:.5rem">'+
+    '<button id="senha-mae-cancel" style="flex:1;padding:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:.9rem;cursor:pointer;color:var(--text)">Cancelar</button>'+
+    '<button id="senha-mae-ok" style="flex:1;padding:.75rem;background:var(--green);color:#FFF;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer">Entrar</button>'+
+    '</div>';
+  ov.appendChild(bx); document.body.appendChild(ov);
+  var inp = document.getElementById('senha-mae-input'), ok = document.getElementById('senha-mae-ok');
+  setTimeout(function(){ inp.focus(); }, 100);
+  document.getElementById('senha-mae-cancel').addEventListener('click', function(){ ov.parentNode.removeChild(ov); });
+  var entrarMae = function(){
+    var s = inp.value.trim();
+    if(!s) return toast('Digite a senha','error');
+    ok.disabled = true; ok.textContent = '🔄 Verificando...';
+    getAuthMae().signInWithEmailAndPassword('mae@fazenda.com', s).then(function(){
+      aplicarTrocaFazenda('mae', appMae.database());
+    }).catch(function(e){
+      ok.disabled = false; ok.textContent = 'Entrar'; inp.value = '';
+      var msg = e && (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') ? 'Senha incorreta' : 'Erro ao entrar: '+(e&&e.message?e.message:e);
+      toast(msg, 'error');
+    });
+  };
+  ok.addEventListener('click', entrarMae);
+  inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter') entrarMae(); });
 }
 
 function getLoginEmail(modo){
