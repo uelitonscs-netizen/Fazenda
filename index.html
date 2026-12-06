@@ -351,6 +351,57 @@ main{padding-bottom:1rem!important;}
 .at-seta{margin-left:auto;color:var(--clay);padding-left:.4rem;}
 .at-ok{display:flex;gap:.6rem;align-items:center;color:var(--green-mid);font-weight:700;font-size:.92rem;padding:.3rem 0;}
 .at-mais{background:none;border:none;color:var(--green);font-weight:700;font-size:.85rem;padding:.5rem 0 0;cursor:pointer;}
+/* ===== FASE 2: Rebanho ===== */
+.bloco-oculto{display:none!important;}
+#rebanho[data-modo]:not([data-modo="lista"]) #card-solicitacoes{display:none!important;}
+.rb-voltar{display:flex;align-items:center;gap:.5rem;margin:-.2rem 0 .8rem;}
+.rb-voltar button{background:none;border:none;color:var(--green);font-weight:700;font-size:.95rem;cursor:pointer;padding:.4rem .2rem;font-family:var(--font-ui);}
+.rb-voltar .t{font-size:1.05rem;font-weight:800;color:var(--text);margin-left:.2rem;}
+.rb-resumo{display:flex;gap:.5rem;margin-bottom:.8rem;}
+.rb-resumo div{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.6rem .7rem;}
+.rb-resumo b{display:block;font-size:1.35rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;}
+.rb-resumo span{font-size:.74rem;color:var(--clay);font-weight:600;}
+.rb-filtros{display:flex;gap:.4rem;margin-bottom:.6rem;align-items:center;}
+.rb-filtros{overflow-x:auto;scrollbar-width:none;}
+.rb-filtros button{white-space:nowrap;flex-shrink:0;}
+#rebanho[data-modo="encerrados"] #tabela-rebanho > [data-lote-card], #rebanho[data-modo="encerrados"] #card-lotes-cadastrados > .card-title{display:none!important;}
+#rebanho[data-modo="encerrados"] #lotes-encerrados{margin-top:0!important;}
+.rb-filtros button.f{border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:18px;padding:.4rem .7rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--font-ui);}
+.rb-filtros button.f.on{background:var(--green);color:#fff;border-color:var(--green);}
+.rb-filtros .novo{margin-left:auto;background:var(--green);color:#fff;border:none;border-radius:18px;padding:.45rem .85rem;font-size:.82rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);}
+.rb-lista{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1rem;}
+.rb-item{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:.75rem .85rem;cursor:pointer;color:var(--text);font-family:var(--font-ui);}
+.rb-item:first-child{border-top:none;}
+.rb-item:active{background:var(--bg);}
+.rb-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;background:var(--green-light);}
+.rb-ic.terc{background:var(--sky-light);}
+.rb-nome{font-size:.95rem;font-weight:700;line-height:1.25;}
+.rb-sub{font-size:.76rem;color:var(--clay);margin-top:.12rem;line-height:1.3;}
+.rb-qtd{margin-left:auto;text-align:right;flex-shrink:0;padding-left:.4rem;}
+.rb-qtd b{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.rb-qtd span{display:block;font-size:.68rem;color:var(--clay);}
+.rb-barra{height:4px;background:var(--border);border-radius:3px;margin-top:.35rem;overflow:hidden;max-width:180px;}
+.rb-barra i{display:block;height:100%;background:var(--green-mid);}
+.rb-tag{display:inline-block;font-size:.68rem;font-weight:700;border-radius:10px;padding:.05rem .45rem;margin-left:.3rem;vertical-align:1px;white-space:nowrap;}
+.rb-tag.red{background:var(--red-light);color:var(--red);} .rb-tag.yellow{background:var(--gold-light);color:var(--gold);} .rb-tag.green{background:var(--green-light);color:var(--green-mid);} .rb-tag.blue{background:var(--sky-light);color:var(--sky);}
+.rb-sec-t{font-size:.85rem;font-weight:800;color:var(--clay);margin:.4rem .1rem .45rem;}
+.rb-regs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem;}
+.rb-regs button{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.75rem .7rem;text-align:left;cursor:pointer;font-family:var(--font-ui);color:var(--text);}
+.rb-regs button b{display:block;font-size:.9rem;}
+.rb-regs button span{font-size:.74rem;color:var(--clay);}
+.lp-cab{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:.8rem;}
+.lp-nome{font-size:1.3rem;font-weight:800;line-height:1.15;color:var(--text);}
+.lp-obs{font-size:.8rem;color:var(--clay);margin-top:.25rem;}
+.lp-nums{display:flex;gap:1.4rem;margin-top:.8rem;flex-wrap:wrap;}
+.lp-nums div b{display:block;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);}
+.lp-nums div span{font-size:.74rem;color:var(--clay);font-weight:600;}
+.lp-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem;}
+.lp-acoes button{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.7rem .3rem;cursor:pointer;font-family:var(--font-ui);color:var(--text);font-size:.8rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:68px;}
+.lp-acoes button .i{font-size:1.35rem;}
+.lp-acoes button.prim{background:var(--green);border-color:var(--green);color:#fff;}
+.lp-det{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:.8rem;}
+.lp-det-t{font-size:.95rem;font-weight:800;margin-bottom:.6rem;color:var(--text);}
+.lp-excluir{display:block;margin:0 auto 1rem;background:none;border:none;color:var(--red);font-weight:700;font-size:.85rem;cursor:pointer;padding:.6rem;}
 @media(min-width:900px){ nav#main-nav{max-width:640px;margin:0 auto;left:0;right:0;border-radius:18px 18px 0 0;border:1px solid var(--border);} }
 </style>
 </head>
@@ -545,6 +596,9 @@ main{padding-bottom:1rem!important;}
 
     <!-- REBANHO (dono only) -->
     <div id="rebanho" class="section">
+      <div id="rb-voltar" class="rb-voltar" style="display:none"></div>
+      <div id="lotes-lista-nova" data-bloco="lista"></div>
+      <div id="lote-pagina" data-bloco="lote"></div>
       <!-- Solicitações pendentes - só aparece para dono -->
       <div id="card-solicitacoes" style="display:none;background:#FFF;border-radius:14px;padding:1rem;margin-bottom:.75rem;border:1.5px solid #F0B429;box-shadow:0 2px 8px rgba(0,0,0,.08)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
@@ -554,7 +608,7 @@ main{padding-bottom:1rem!important;}
         <div id="solicitacoes-list"></div>
       </div>
       <div style="margin-bottom:.75rem">
-        <div>
+        <div data-bloco="form">
           <div style="display:flex;gap:.5rem;margin-bottom:.75rem;align-items:center">
             <div class="collapse-header" style="flex:1;margin-bottom:0" onclick="toggleCollapse('form-lote')">
               <span>🐄 Adicionar / Editar Lote</span>
@@ -619,13 +673,13 @@ main{padding-bottom:1rem!important;}
             </div>
           </div>
         </div>
-        <div class="card" style="margin:0"><div class="card-title">📈 Visão Geral</div><div id="rebanho-stats"></div></div>
+        <div class="card" style="margin:0" data-bloco="classico"><div class="card-title">📈 Visão Geral</div><div id="rebanho-stats"></div></div>
       </div>
-      <div class="card" style="padding:.7rem .9rem;font-size:.8rem;color:var(--clay)">🐂 As <strong style="color:var(--text)">tropas</strong> (quem está em qual manga, separar, juntar, pesar) ficam na aba <a href="#" onclick="showSectionById('mapa');return false;" style="color:var(--green);font-weight:600">🗺️ Mapa</a>.</div>
-      <div class="card"><div class="card-title">🗂️ Lotes Cadastrados</div><div id="tabela-rebanho"></div></div>
+      <div class="card" data-bloco="classico" style="padding:.7rem .9rem;font-size:.8rem;color:var(--clay)">🐂 As <strong style="color:var(--text)">tropas</strong> (quem está em qual manga, separar, juntar, pesar) ficam na aba <a href="#" onclick="showSectionById('mapa');return false;" style="color:var(--green);font-weight:600">🗺️ Mapa</a>.</div>
+      <div class="card" data-bloco="encerrados" id="card-lotes-cadastrados"><div class="card-title">🗂️ Lotes Cadastrados</div><div id="tabela-rebanho"></div></div>
 
       <!-- PESAGENS -->
-      <div>
+      <div data-bloco="pesagens">
         <div class="collapse-header" onclick="toggleCollapse('form-pesagem')">
           <span>⚖️ Registrar Pesagem</span>
           <span class="arrow" id="arrow-form-pesagem">▼</span>
@@ -654,10 +708,10 @@ main{padding-bottom:1rem!important;}
           <button class="btn" style="margin-top:1rem;width:100%;justify-content:center" onclick="salvarPesagem()">⚖️ Registrar Pesagem</button>
         </div>
       </div>
-      <div class="card"><div class="card-title">⚖️ Histórico de Pesagens</div><div id="historico-pesagens"></div></div>
+      <div class="card" data-bloco="pesagens"><div class="card-title">⚖️ Histórico de Pesagens</div><div id="historico-pesagens"></div></div>
 
       <!-- VENDAS -->
-      <div>
+      <div data-bloco="vendas">
         <div class="collapse-header" onclick="toggleCollapse('form-venda')">
           <span>💵 Registrar Venda</span>
           <span class="arrow" id="arrow-form-venda">▼</span>
@@ -676,10 +730,10 @@ main{padding-bottom:1rem!important;}
           <button class="btn" style="margin-top:1rem;width:100%;justify-content:center" onclick="salvarVenda()">💵 Registrar Venda</button>
         </div>
       </div>
-      <div class="card"><div class="card-title">💵 Histórico de Vendas</div><div id="historico-vendas"></div></div>
+      <div class="card" data-bloco="vendas"><div class="card-title">💵 Histórico de Vendas</div><div id="historico-vendas"></div></div>
 
       <!-- GANHOS POR LOTE -->
-      <div>
+      <div data-bloco="vendas">
         <div class="collapse-header" onclick="toggleCollapse('sec-ganhos')">
           <span>💰 Ganhos por Lote</span>
           <span class="arrow" id="arrow-sec-ganhos">▼</span>
@@ -1182,7 +1236,7 @@ main{padding-bottom:1rem!important;}
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06c</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06d</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2531,7 +2585,7 @@ function alternarVisual(){
   try { localStorage.setItem('fazenda_visual', cl ? 'classico' : 'novo'); } catch(e){}
   var atual=document.querySelector('.section.active'); var id=atual?atual.id:(perfil==='dono'?'dashboard':'dashboard-vaqueiro');
   aplicarVisual();
-  if(perfil){ buildNav(); showSectionById(id); try { renderAtencao(); } catch(e){} }
+  if(perfil){ buildNav(); if(id==='rebanho'){ modoRebanho='lista'; loteAbertoId=null; } showSectionById(id); try { renderAtencao(); renderRebanho(); } catch(e){} }
   toast(cl ? '↩️ Visual clássico' : '✨ Visual novo');
 }
 function gruposNav(){ return perfil==='dono' ? NAV_GRUPOS_DONO : NAV_GRUPOS_VAQUEIRO; }
@@ -2541,6 +2595,7 @@ function irParaGrupo(gid){
   var alvo=_ultimaSecaoGrupo[gid] || g.secoes[0];
   var atual=document.querySelector('.section.active');
   if(atual && g.secoes.indexOf(atual.id)>=0) alvo=g.secoes[0]===atual.id ? atual.id : g.secoes[0]; // tocar de novo no grupo volta para a 1ª aba
+  if(alvo==='rebanho' && !visualClassico()){ irParaLotes(); return; }
   showSectionById(alvo); window.scrollTo(0,0);
 }
 function buildNav(){
@@ -2565,7 +2620,7 @@ function atualizarNavegacao(id){
   if(g){ _ultimaSecaoGrupo[g.id]=id; }
   if(!g || g.secoes.length<2){ sub.style.display='none'; sub.innerHTML=''; return; }
   sub.style.display='flex';
-  sub.innerHTML=g.secoes.map(function(sid){ return '<button type="button" class="'+(sid===id?'active':'')+'" onclick="showSectionById(\''+sid+'\');window.scrollTo(0,0)">'+(SUB_ROTULOS[sid]||sid)+'</button>'; }).join('');
+  sub.innerHTML=g.secoes.map(function(sid){ return '<button type="button" class="'+(sid===id?'active':'')+'" onclick="'+(sid==='rebanho'?'irParaLotes()':'showSectionById(\''+sid+'\');window.scrollTo(0,0)')+'">'+(SUB_ROTULOS[sid]||sid)+'</button>'; }).join('');
 }
 function showSection(btn,id){
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
@@ -2778,7 +2833,7 @@ function renderRebanho(){
   state.lotes.forEach(function(l){
     if(l.tipo==='encerrado'){ encerrados.push(l); return; }
     var tb=l.tipo==='novilha'?'green':l.tipo==='vaca'?'sky':'yellow';
-    rows+='<div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.75rem">';
+    rows+='<div data-lote-card="'+l.id+'" style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.75rem">';
     rows+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem">';
     rows+='<div><strong style="font-size:.9rem">'+l.nome+'</strong>'+(l.obs?'<br><span style="font-size:.72rem;color:var(--clay)">'+l.obs+'</span>':'')+' <span class="badge '+tb+'">'+(l.tipo==='novilha'?'Novilha':l.tipo==='vaca'?'Vaca de Recria':l.tipo==='bezerro'?'Bezerra/o':l.tipo==='cria_terra'?'Cria da Terra':l.tipo==='touro'?'Touro':l.tipo==='terceiro'?'🤝 Terceiro':l.tipo)+'</span></div>';
     rows+='<div style="display:flex;gap:.4rem">';
@@ -2902,7 +2957,7 @@ function renderRebanho(){
     var historicoEl=document.getElementById('historico-baixas-card');
     if(!historicoEl){
       var card=document.createElement('div');
-      card.className='card';card.id='historico-baixas-card';
+      card.className='card';card.id='historico-baixas-card';card.setAttribute('data-bloco','encerrados');
       card.innerHTML='<div class="card-title">📉 Histórico de Baixas</div><div id="historico-baixas-table"></div>';
       document.getElementById('rebanho').appendChild(card);
     }
@@ -3298,7 +3353,7 @@ function deletarLote(id){
   confirmarModal('Remover este lote?', '🗑️', 'Remover', function(){
     state.lotes=state.lotes.filter(function(l){return l.id!==id;});
     (state.tropas||[]).forEach(function(t){ t.parcelas=(t.parcelas||[]).filter(function(p){ return String(p.loteId)!==String(id); }); }); removerTropasVazias();
-    saveToFirebase();toast('🗑️ Lote removido.');renderRebanho();renderDashboard();
+    saveToFirebase();toast('🗑️ Lote removido.');if(String(loteAbertoId)===String(id)){ loteAbertoId=null; modoRebanho='lista'; }renderRebanho();renderDashboard();
   });
 }
 function limparFormRebanho(){['r-nome','r-qtd','r-prazo','r-peso-entrada','r-peso-atual','r-peso-meta','r-preco-compra','r-data','r-obs','r-manga-data','r-manga-dias','r-aluguel','r-contrato-inicio','r-contrato-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;}});var ap=document.getElementById('r-aluguel-pagamento');if(ap)ap.value='depois';}
@@ -3415,18 +3470,18 @@ function coletarPendencias(){
     state.lotes.forEach(function(l){
       if(l.tipo!=='terceiro') return;
       var cs=null; try { cs=getContratoStatus(l); } catch(e){}
-      if(cs && cs.diasRestantes<0) add('red','🤝','Contrato de '+l.nome+' vencido', 'há '+(-cs.diasRestantes)+' dia(s) · renovar ou dar baixa', "showSectionById('rebanho')");
-      else if(cs && cs.diasRestantes<=15) add('yellow','🤝','Contrato de '+l.nome+' vence em '+cs.diasRestantes+' dia(s)', 'Vence '+cs.dtFim.toLocaleDateString('pt-BR'), "showSectionById('rebanho')");
+      if(cs && cs.diasRestantes<0) add('red','🤝','Contrato de '+l.nome+' vencido', 'há '+(-cs.diasRestantes)+' dia(s) · renovar ou dar baixa', "abrirLotePagina("+l.id+")");
+      else if(cs && cs.diasRestantes<=15) add('yellow','🤝','Contrato de '+l.nome+' vence em '+cs.diasRestantes+' dia(s)', 'Vence '+cs.dtFim.toLocaleDateString('pt-BR'), "abrirLotePagina("+l.id+")");
       if(cs && cs.parcelas){ var h=new Date(); h.setHours(0,0,0,0); var atr=cs.parcelas.filter(function(p){ return !p.paga && p.data < h; });
-        if(atr.length) add('yellow','💰','Aluguel de '+l.nome+' em aberto', atr.length+' parcela(s) · desde '+atr[0].data.toLocaleDateString('pt-BR')+' · '+fmt(atr.reduce(function(a,p){return a+p.valor;},0)), "showSectionById('rebanho')"); }
+        if(atr.length) add('yellow','💰','Aluguel de '+l.nome+' em aberto', atr.length+' parcela(s) · desde '+atr[0].data.toLocaleDateString('pt-BR')+' · '+fmt(atr.reduce(function(a,p){return a+p.valor;},0)), "abrirLotePagina("+l.id+")"); }
     });
     // 6) Lotes no peso de venda / passando do prazo
     state.lotes.forEach(function(l){
       if(l.tipo==='terceiro'||l.tipo==='encerrado'||l.tipo==='vaca'||!(l.qtd>0)) return;
       var ci=null; try { ci=cicloLote(l); } catch(e){}
       if(!ci) return;
-      if(ci.pronto) add('blue','💵',l.nome+' está no peso de venda', l.qtd+' cab.', "showSectionById('rebanho')");
-      else if(ci.atrasado) add('yellow','⏳',l.nome+' passou do prazo de venda', 'há '+Math.ceil(ci.decorrido-ci.prazo)+' mês(es) · confira peso e ganho', "showSectionById('rebanho')");
+      if(ci.pronto) add('blue','💵',l.nome+' está no peso de venda', l.qtd+' cab.', "abrirLotePagina("+l.id+")");
+      else if(ci.atrasado) add('yellow','⏳',l.nome+' passou do prazo de venda', 'há '+Math.ceil(ci.decorrido-ci.prazo)+' mês(es) · confira peso e ganho', "abrirLotePagina("+l.id+")");
     });
     // 7) Alertas personalizados disparados
     (stateAlertas||[]).forEach(function(a){ var st=null; try { st=verificarStatusAlerta(a); } catch(e){} if(st && st.disparado) add('red','🔔',a.descricao, st.mensagem||'', "showSectionById('alertas')"); });
@@ -3455,7 +3510,7 @@ function renderAtencao(){
   h+='</div>';
   el.innerHTML=h;
 }
-function irParaSolicitacoes(){ showSectionById('rebanho'); setTimeout(function(){ var c=document.getElementById('card-solicitacoes'); if(c){ c.scrollIntoView({behavior:'smooth',block:'start'}); } },250); }
+function irParaSolicitacoes(){ if(typeof modoRebanho!=='undefined'){ modoRebanho='lista'; loteAbertoId=null; } showSectionById('rebanho'); try{ renderRebanho(); }catch(e){} setTimeout(function(){ var c=document.getElementById('card-solicitacoes'); if(c){ c.scrollIntoView({behavior:'smooth',block:'start'}); } },250); }
 
 // ===== BOTÃO "+": AÇÕES RÁPIDAS =====
 function fecharSheet(){ var s=document.getElementById('sheet-dyn'); if(s) s.parentNode.removeChild(s); document.body.style.overflow=''; }
@@ -3484,6 +3539,7 @@ function escolherTropa(titulo, cb){
   abrirSheet(titulo, tropasAtivas().map(function(t){ return {ic:'🐂', t:t.nome, s:'em '+(t.manga||'sem manga'), dir:tropaQtd(t)+' cab.', fn:function(){ cb(t.id); }}; }));
 }
 function irParaForm(secao, formId){
+  if(secao==='rebanho' && !visualClassico()){ var m=formId==='form-venda'?'vendas':formId==='form-pesagem'?'pesagens':'form'; if(m==='form'){ limparFormRebanho(); } irParaModoRebanho(m); openCollapse(formId); return; }
   showSectionById(secao);
   setTimeout(function(){ openCollapse(formId); var el=document.getElementById(formId); if(el){ var y=el.getBoundingClientRect().top+window.scrollY-130; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } }, 120);
 }
@@ -3511,6 +3567,168 @@ function abrirAcoesRapidas(){
     ];
   }
   abrirSheet('Registrar', itens);
+}
+
+// ===== FASE 2: REBANHO (lista curta, página do lote, telas de registros) — só no visual novo =====
+var modoRebanho = 'lista', loteAbertoId = null, filtroLotes = 'todos', _voltarFormPara = null;
+function aplicarModoRebanho(){
+  var sec=document.getElementById('rebanho'); if(!sec) return;
+  var v=document.getElementById('rb-voltar');
+  if(visualClassico()){
+    sec.removeAttribute('data-modo');
+    sec.querySelectorAll('[data-bloco]').forEach(function(el){ el.classList.toggle('bloco-oculto', ['lista','lote'].indexOf(el.getAttribute('data-bloco'))>=0); });
+    if(v){ v.style.display='none'; v.innerHTML=''; }
+    return;
+  }
+  sec.setAttribute('data-modo', modoRebanho);
+  sec.querySelectorAll('[data-bloco]').forEach(function(el){ el.classList.toggle('bloco-oculto', el.getAttribute('data-bloco')!==modoRebanho); });
+  if(modoRebanho==='encerrados'){
+    var de=document.getElementById('lotes-encerrados'), cc=document.getElementById('card-lotes-cadastrados');
+    if(de) de.open=true; else if(cc) cc.classList.add('bloco-oculto');
+    var hb=document.getElementById('historico-baixas-card'); if(!de && !hb){ var vazio=document.getElementById('rb-enc-vazio'); if(!vazio){ vazio=document.createElement('div'); vazio.id='rb-enc-vazio'; vazio.className='card'; vazio.setAttribute('data-bloco','encerrados'); vazio.innerHTML='<div class="empty"><div class="icon">📁</div><p>Nenhuma baixa nem lote encerrado.</p></div>'; sec.appendChild(vazio); } vazio.classList.remove('bloco-oculto'); }
+  }
+  if(!v) return;
+  if(modoRebanho==='lista'){ v.style.display='none'; v.innerHTML=''; return; }
+  var editando=document.getElementById('r-nome') && document.getElementById('r-nome').dataset.editId;
+  var titulos={lote:'', form:(editando?'Editar lote':'Novo lote'), pesagens:'Pesagens', vendas:'Vendas e ganhos', encerrados:'Baixas e lotes encerrados'};
+  v.style.display='flex';
+  v.innerHTML='<button type="button" onclick="voltarRebanho()">‹ '+(_voltarFormPara?'Voltar ao lote':'Lotes')+'</button><span class="t">'+(titulos[modoRebanho]||'')+'</span>';
+}
+function voltarRebanho(){
+  var id=_voltarFormPara; _voltarFormPara=null;
+  if(modoRebanho==='form') limparFormRebanho();
+  if(id && state.lotes.some(function(l){ return String(l.id)===String(id); })) return abrirLotePagina(id);
+  irParaLotes();
+}
+function irParaLotes(){ modoRebanho='lista'; loteAbertoId=null; _voltarFormPara=null; showSectionById('rebanho'); renderRebanho(); window.scrollTo(0,0); }
+function irParaModoRebanho(m, voltarPara){ _voltarFormPara=voltarPara||null; modoRebanho=m; showSectionById('rebanho'); aplicarModoRebanho(); window.scrollTo(0,0); }
+function abrirLotePagina(id){ loteAbertoId=id; modoRebanho='lote'; _voltarFormPara=null; showSectionById('rebanho'); renderRebanho(); window.scrollTo(0,0); }
+function statusLoteCurto(l){
+  if(l.tipo==='terceiro'){
+    var cs=null; try{ cs=getContratoStatus(l); }catch(e){}
+    if(cs && typeof cs.diasRestantes==='number'){
+      if(cs.diasRestantes<0) return {t:'contrato vencido', c:'red'};
+      if(cs.diasRestantes<=15) return {t:'contrato: '+cs.diasRestantes+'d', c:'yellow'};
+    }
+    return null;
+  }
+  if(l.tipo==='vaca'||!(l.qtd>0)) return null;
+  var ci=null; try{ ci=cicloLote(l); }catch(e){}
+  if(!ci) return null;
+  if(ci.pronto) return {t:'no peso de venda', c:'green'};
+  if(ci.atrasado) return {t:'passou do prazo', c:'yellow'};
+  if(ci.previsao) return {t:'venda '+fmtMesAno(ci.previsao), c:'blue'};
+  return null;
+}
+function iconeLote(l){ return l.tipo==='terceiro'?'🤝':l.tipo==='touro'?'🐂':(l.tipo==='bezerro'||l.tipo==='cria_terra')?'🐮':'🐄'; }
+function renderListaLotesNova(){
+  var el=document.getElementById('lotes-lista-nova'); if(!el) return;
+  var ativos=state.lotes.filter(function(l){ return l.tipo!=='encerrado'; });
+  var meus=ativos.filter(function(l){ return l.tipo!=='terceiro'; }), terc=ativos.filter(function(l){ return l.tipo==='terceiro'; });
+  var soma=function(a){ return a.reduce(function(x,l){ return x+(l.qtd||0); },0); };
+  var lista = filtroLotes==='meus'?meus : filtroLotes==='terceiros'?terc : ativos;
+  var h='<div class="rb-resumo"><div><b>'+soma(ativos)+'</b><span>cabeças</span></div><div><b>'+soma(meus)+'</b><span>meu gado</span></div><div><b>'+soma(terc)+'</b><span>de terceiros</span></div></div>';
+  h+='<div class="rb-filtros">'+[['todos','Todos '+ativos.length],['meus','Meus '+meus.length],['terceiros','Terceiros '+terc.length]].map(function(f){ return '<button type="button" class="f'+(filtroLotes===f[0]?' on':'')+'" onclick="filtroLotes=\''+f[0]+'\';renderListaLotesNova()">'+f[1]+'</button>'; }).join('')+(perfil==='dono'?'<button type="button" class="novo" onclick="novoLoteNovo()">+ Lote</button>':'')+'</div>';
+  if(!lista.length) h+='<div class="rb-lista"><div style="padding:1.2rem;text-align:center;color:var(--clay);font-size:.88rem">Nenhum lote aqui.</div></div>';
+  else {
+    h+='<div class="rb-lista">';
+    lista.forEach(function(l){
+      var ter=l.tipo==='terceiro'; var st=statusLoteCurto(l);
+      var tps=tropasDoLote(l.id);
+      var mangas=tps.map(function(x){ return x.tropa.manga||''; }).filter(function(v,i,a){ return v && a.indexOf(v)===i; });
+      var manga=mangas.length?mangas.join(', '):(l.manga||'');
+      var sub=(_tipoNomeLote[l.tipo]||l.tipo)+(manga?' · 🌿 '+manga:'');
+      var barra='';
+      if(!ter && l.tipo!=='vaca' && (parseFloat(l.pesoMeta)||0)>0){ var pa=parseFloat(l.pesoAtual)||parseFloat(l.pesoEntrada)||0; var pct=Math.max(0,Math.min(100,pa/l.pesoMeta*100)); if(pa>0) barra='<div class="rb-barra"><i style="width:'+pct.toFixed(0)+'%"></i></div>'; }
+      h+='<button type="button" class="rb-item" data-lote="'+l.id+'" onclick="abrirLotePagina('+l.id+')"><span class="rb-ic'+(ter?' terc':'')+'">'+iconeLote(l)+'</span><span style="min-width:0;flex:1"><div class="rb-nome">'+l.nome+(st?'<span class="rb-tag '+st.c+'">'+st.t+'</span>':'')+'</div><div class="rb-sub">'+sub+'</div>'+barra+'</span><span class="rb-qtd"><b>'+(l.qtd||0)+'</b><span>cab.</span></span></button>';
+    });
+    h+='</div>';
+  }
+  var nEnc=state.lotes.length-ativos.length;
+  h+='<div class="rb-sec-t">Registros</div><div class="rb-regs">'+
+    '<button type="button" onclick="irParaModoRebanho(\'pesagens\')"><b>⚖️ Pesagens</b><span>'+(state.pesagens||[]).length+' registro(s)</span></button>'+
+    '<button type="button" onclick="irParaModoRebanho(\'vendas\')"><b>💵 Vendas e ganhos</b><span>'+(state.vendas||[]).length+' venda(s)</span></button>'+
+    '<button type="button" onclick="irParaModoRebanho(\'encerrados\')"><b>📉 Baixas e encerrados</b><span>'+(state.baixas||[]).length+' baixa(s) · '+nEnc+' encerrado(s)</span></button>'+
+    (perfil==='dono'?'<button type="button" onclick="abrirConfigMangas()"><b>🌿 Mangas</b><span>nomes dos pastos</span></button>':'')+
+  '</div>';
+  el.innerHTML=h;
+}
+function novoLoteNovo(){ limparFormRebanho(); _voltarFormPara=null; modoRebanho='form'; showSectionById('rebanho'); aplicarModoRebanho(); openCollapse('form-lote'); window.scrollTo(0,0); }
+function limparZeros(root){
+  // tira campos que não dizem nada ("0,0@", "R$ 0,00")
+  Array.prototype.slice.call(root.querySelectorAll('div')).forEach(function(d){
+    var st=d.querySelector(':scope > strong'); if(!st || d.children.length>2) return;
+    var v=st.textContent.trim(); if(/^(0,0@|R\$\s?0,00|R\$\s?NaN|NaN.*)$/.test(v) && d.parentNode) d.parentNode.removeChild(d);
+  });
+}
+function renderLotePagina(){
+  var el=document.getElementById('lote-pagina'); if(!el) return;
+  var l=state.lotes.find(function(x){ return String(x.id)===String(loteAbertoId); });
+  if(!l){ el.innerHTML=''; modoRebanho='lista'; loteAbertoId=null; renderListaLotesNova(); return; }
+  var ter=l.tipo==='terceiro', enc=l.tipo==='encerrado';
+  var tps=tropasDoLote(l.id);
+  var h='<div class="lp-cab"><div class="lp-nome">'+iconeLote(l)+' '+l.nome+' <span class="badge '+(ter?'sky':'green')+'" style="vertical-align:3px">'+(enc?'Encerrado':(_tipoNomeLote[l.tipo]||l.tipo))+'</span></div>'+(l.obs?'<div class="lp-obs">'+l.obs+'</div>':'');
+  h+='<div class="lp-nums"><div><b>'+(l.qtd||0)+'</b><span>cabeças</span></div>';
+  if(!ter && (parseFloat(l.pesoAtual)||0)>0) h+='<div><b>'+fmtN(l.pesoAtual)+'@</b><span>peso atual'+((parseFloat(l.pesoMeta)||0)>0?' · meta '+fmtN(l.pesoMeta)+'@':'')+'</span></div>';
+  if(ter && l.aluguel) h+='<div><b>'+fmt(l.aluguel)+'</b><span>aluguel/mês</span></div>';
+  var st=enc?null:statusLoteCurto(l); if(st) h+='<div style="align-self:center"><span class="rb-tag '+st.c+'" style="font-size:.78rem;margin:0">'+st.t+'</span></div>';
+  h+='</div>';
+  if(tps.length) h+='<div class="lp-obs" style="margin-top:.7rem">'+tps.map(function(x){ return '🐂 <strong style="color:var(--text)">'+x.tropa.nome+'</strong> ('+x.parcela.qtd+') em 🌿 '+(x.tropa.manga||'—'); }).join('<br>')+'</div>';
+  h+='</div>';
+  if(!enc && perfil==='dono'){
+    h+='<div class="lp-acoes">';
+    h+='<button type="button" class="prim" onclick="abrirEntradaLote('+l.id+')"><span class="i">➕</span>Entrada</button>';
+    if(!ter) h+='<button type="button" onclick="pesarLote('+l.id+')"><span class="i">⚖️</span>Pesar</button>';
+    if(!ter && (l.qtd||0)>0) h+='<button type="button" onclick="venderLote('+l.id+')"><span class="i">💵</span>Vender</button>';
+    if(ter) h+='<button type="button" onclick="abrirModalAluguel('+l.id+')"><span class="i">💱</span>Aluguel</button>';
+    if((l.qtd||0)>0) h+='<button type="button" onclick="abrirModalBaixa('+l.id+')"><span class="i">📉</span>Baixa</button>';
+    if(tps.length) h+='<button type="button" onclick="escolherTropaDoLote('+l.id+')"><span class="i">🌿</span>Mudar manga</button>';
+    h+='<button type="button" onclick="editarLote('+l.id+')"><span class="i">✏️</span>Editar</button>';
+    h+='</div>';
+  }
+  el.innerHTML=h;
+  // Detalhes: reaproveita o cartão completo do lote (mesmos números do visual clássico)
+  var card=document.querySelector('#tabela-rebanho [data-lote-card="'+l.id+'"]');
+  var det=document.createElement('div'); det.className='lp-det';
+  det.innerHTML='<div class="lp-det-t">Detalhes</div>';
+  if(card){
+    var clone=card.cloneNode(true);
+    if(clone.firstElementChild) clone.removeChild(clone.firstElementChild); // nome e botões já estão em cima
+    clone.removeAttribute('data-lote-card'); clone.removeAttribute('style');
+    limparZeros(clone);
+    det.appendChild(clone);
+  } else {
+    var d0=document.createElement('div'); d0.innerHTML=htmlHistoricoLote(l); det.appendChild(d0);
+  }
+  var hist=det.querySelector('details'); if(hist) hist.open=true;
+  el.appendChild(det);
+  var ps=(state.pesagens||[]).filter(function(p){ return String(p.loteId)===String(l.id); }).sort(function(a,b){ return String(b.data||'').localeCompare(String(a.data||'')); });
+  if(ps.length){
+    var pc=document.createElement('div'); pc.className='lp-det';
+    pc.innerHTML='<div class="lp-det-t">⚖️ Pesagens ('+ps.length+')</div>'+ps.slice(0,8).map(function(p){ var g=parseFloat(p.ganho); return '<div style="display:flex;justify-content:space-between;gap:.5rem;font-size:.84rem;padding:.45rem 0;border-top:1px solid var(--border)"><span>'+fmtDataBR(p.data)+(p.tropaNome?' · '+p.tropaNome:'')+'</span><span style="white-space:nowrap"><strong>'+fmtN(p.peso)+'@</strong>'+(g?' <span style="color:'+(g>=0?'var(--green-mid)':'var(--red)')+'">('+(g>=0?'+':'')+fmtN(g)+')</span>':'')+'</span></div>'; }).join('')+(ps.length>8?'<button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="irParaModoRebanho(\'pesagens\','+l.id+')">Ver todas</button>':'');
+    el.appendChild(pc);
+  }
+  if(!enc && perfil==='dono'){ var bx=document.createElement('button'); bx.type='button'; bx.className='lp-excluir'; bx.textContent='🗑️ Excluir lote'; bx.onclick=function(){ deletarLote(l.id); }; el.appendChild(bx); }
+}
+function pesarLote(id){
+  irParaModoRebanho('pesagens', id); openCollapse('form-pesagem');
+  var t=tropaPrincipalDoLote(id); var sel=document.getElementById('ps-tropa');
+  if(t && sel){ sel.value=String(t.id); if(sel.value===String(t.id)){ try{ sel.dispatchEvent(new Event('change')); }catch(e){} if(typeof renderPesagemLinhas==='function') renderPesagemLinhas(); } }
+}
+function venderLote(id){
+  irParaModoRebanho('vendas', id); openCollapse('form-venda');
+  var sel=document.getElementById('vd-lote'); if(sel){ sel.value=String(id); try{ sel.dispatchEvent(new Event('change')); }catch(e){} if(typeof atualizarSelectTropaVenda==='function') atualizarSelectTropaVenda(); if(typeof calcularResumoVenda==='function') calcularResumoVenda(); }
+}
+function escolherTropaDoLote(id){
+  var tps=tropasDoLote(id); if(tps.length===1) return abrirModalTropaManga(tps[0].tropa.id);
+  abrirSheet('Qual tropa vai mudar de manga?', tps.map(function(x){ return {ic:'🐂', t:x.tropa.nome, s:'em '+(x.tropa.manga||'sem manga'), dir:x.parcela.qtd+' cab.', fn:function(){ abrirModalTropaManga(x.tropa.id); }}; }));
+}
+function renderRebanhoNovo(){
+  if(!visualClassico()){
+    if(modoRebanho==='lote') renderLotePagina();
+    if(modoRebanho==='lista') renderListaLotesNova();
+  }
+  aplicarModoRebanho();
 }
 
 // ===== ENTRADAS E HISTÓRICO DO LOTE =====
@@ -7637,6 +7855,28 @@ function rejeitarSolicitacao(solId){
   toast('❌ Solicitação rejeitada.');
   renderSolicitacoes();
 }
+
+// ===== FASE 2: ganchos (depois que as funções originais existem) =====
+(function(){
+  var _rr=renderRebanho;
+  renderRebanho=function(){ var r=_rr.apply(this,arguments); try { renderRebanhoNovo(); } catch(e){ console.warn('rebanho novo', e); } return r; };
+  var _sl=salvarLote;
+  salvarLote=function(){
+    var eid=document.getElementById('r-nome').dataset.editId;
+    var ids=state.lotes.map(function(l){ return l.id; });
+    var r=_sl.apply(this,arguments);
+    if(!visualClassico() && modoRebanho==='form' && !document.getElementById('r-nome').value){
+      // salvou (formulário limpo): volta para o lote editado, ou abre o lote novo
+      var novo=state.lotes.filter(function(l){ return ids.indexOf(l.id)<0; })[0];
+      var id = eid ? eid : (novo ? novo.id : null);
+      _voltarFormPara=null;
+      if(id && state.lotes.some(function(l){ return String(l.id)===String(id); })) abrirLotePagina(state.lotes.find(function(l){ return String(l.id)===String(id); }).id); else irParaLotes();
+    }
+    return r;
+  };
+  var _ed=editarLote;
+  editarLote=function(id){ var r=_ed.apply(this,arguments); if(!visualClassico()){ _voltarFormPara=id; modoRebanho='form'; aplicarModoRebanho(); window.scrollTo(0,0); } return r; };
+})();
 
 // RESTAURAR SESSÃO após refresh
 // Restore fazendaAtiva BEFORE Firebase auth state check
