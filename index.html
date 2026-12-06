@@ -1096,7 +1096,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-03b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06a</div>
   </main>
 </div>
 
@@ -2245,7 +2245,7 @@ function startListening(){
     var data=snap.val();
     if(data){
       state.lotes=Array.isArray(data.lotes)?data.lotes:(data.lotes?Object.values(data.lotes):[]);
-      state.lotes.forEach(function(l){ if(l && l.historicoAluguel && !Array.isArray(l.historicoAluguel)) l.historicoAluguel=Object.values(l.historicoAluguel); });
+      state.lotes.forEach(function(l){ if(l && l.historicoAluguel && !Array.isArray(l.historicoAluguel)) l.historicoAluguel=Object.values(l.historicoAluguel); if(l && l.movimentos && !Array.isArray(l.movimentos)) l.movimentos=Object.values(l.movimentos); });
       (Array.isArray(data.animais)?data.animais:(data.animais?Object.values(data.animais):[])).forEach(function(a){ if(!a) return; ['pesagens','brincosAnteriores','eventos'].forEach(function(k){ if(a[k] && !Array.isArray(a[k])) a[k]=Object.values(a[k]); }); });
       state.insumos=Array.isArray(data.insumos)?data.insumos:(data.insumos?Object.values(data.insumos):[]);
       state.custos=Array.isArray(data.custos)?data.custos:(data.custos?Object.values(data.custos):[]);
@@ -2624,6 +2624,7 @@ function renderRebanho(){
     rows+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem">';
     rows+='<div><strong style="font-size:.9rem">'+l.nome+'</strong>'+(l.obs?'<br><span style="font-size:.72rem;color:var(--clay)">'+l.obs+'</span>':'')+' <span class="badge '+tb+'">'+(l.tipo==='novilha'?'Novilha':l.tipo==='vaca'?'Vaca de Recria':l.tipo==='bezerro'?'Bezerra/o':l.tipo==='cria_terra'?'Cria da Terra':l.tipo==='touro'?'Touro':l.tipo==='terceiro'?'🤝 Terceiro':l.tipo)+'</span></div>';
     rows+='<div style="display:flex;gap:.4rem">';
+    rows+='<button class="btn sm outline" style="color:var(--green);border-color:var(--green-mid)" title="Entrada no lote (nascimento, compra…)" onclick="abrirEntradaLote('+l.id+')">➕</button>';
     rows+='<button class="btn sm outline" onclick="editarLote('+l.id+')">✏️</button>';
     if(l.tipo==='terceiro') rows+='<button class="btn sm outline" style="color:var(--gold);border-color:var(--gold)" onclick="abrirModalAluguel('+l.id+')">💱</button>';
     rows+='<button class="btn sm" style="background:var(--red);color:white" onclick="abrirModalBaixa('+l.id+')">📉</button>';
@@ -2683,6 +2684,7 @@ function renderRebanho(){
       rows+='</div>';
     }
     if(l.tipo!=='terceiro') rows+='<div>R$/@: <strong style="color:var(--text)">'+fmt(l.precoCompra)+'</strong></div>';
+    rows+=htmlHistoricoLote(l);
     // Contrato aluguel badge
     if(l.tipo==='terceiro' && l.contratoInicio && l.contratoMeses){
       var cs = getContratoStatus(l);
@@ -3100,7 +3102,7 @@ function salvarLote(){
     mangaData:document.getElementById('r-manga-data').value||'',
     mangaDias:parseInt(document.getElementById('r-manga-dias').value)||0};
   var eid=document.getElementById('r-nome').dataset.editId;
-  if(eid){var idx=state.lotes.findIndex(function(l){return l.id==eid;});if(idx!==-1){lote.id=parseInt(eid);lote.historicoAluguel=state.lotes[idx].historicoAluguel||[];if(lote.tipo==='terceiro'&&state.lotes[idx].tipo==='terceiro'&&Math.abs((lote.aluguel||0)-(state.lotes[idx].aluguel||0))>=0.005){lote.historicoAluguel.push({id:Date.now(),data:new Date().toISOString().slice(0,10),valorAnterior:state.lotes[idx].aluguel||0,valorNovo:lote.aluguel||0,obs:'Alterado na edição do lote'});toast('💱 Mudança de aluguel registrada no histórico');}if(state.lotes[idx].tipoAnterior)lote.tipoAnterior=state.lotes[idx].tipoAnterior;['dataSaida','aluguelEncerrado'].forEach(function(k){ if(state.lotes[idx][k]!=null) lote[k]=state.lotes[idx][k]; });if(_editandoEncerrado&&lote.qtd===0){lote.tipoAnterior=lote.tipo;lote.tipo='encerrado';}state.lotes[idx]=lote;}delete document.getElementById('r-nome').dataset.editId;}
+  if(eid){var idx=state.lotes.findIndex(function(l){return l.id==eid;});if(idx!==-1){lote.id=parseInt(eid);lote.historicoAluguel=state.lotes[idx].historicoAluguel||[];if(lote.tipo==='terceiro'&&state.lotes[idx].tipo==='terceiro'&&Math.abs((lote.aluguel||0)-(state.lotes[idx].aluguel||0))>=0.005){lote.historicoAluguel.push({id:Date.now(),data:new Date().toISOString().slice(0,10),valorAnterior:state.lotes[idx].aluguel||0,valorNovo:lote.aluguel||0,obs:'Alterado na edição do lote'});toast('💱 Mudança de aluguel registrada no histórico');}if(state.lotes[idx].tipoAnterior)lote.tipoAnterior=state.lotes[idx].tipoAnterior;lote.movimentos=(state.lotes[idx].movimentos||[]).slice();if((state.lotes[idx].qtd||0)!==(lote.qtd||0)){registrarMovLote(lote,{tipo:'ajuste',motivo:'ajuste',qtd:(lote.qtd||0)-(state.lotes[idx].qtd||0),obs:'Ajuste manual pelo ✏️'});}['dataSaida','aluguelEncerrado'].forEach(function(k){ if(state.lotes[idx][k]!=null) lote[k]=state.lotes[idx][k]; });if(_editandoEncerrado&&lote.qtd===0){lote.tipoAnterior=lote.tipo;lote.tipo='encerrado';}state.lotes[idx]=lote;}delete document.getElementById('r-nome').dataset.editId;}
   else state.lotes.push(lote);
   if(!eid) migrarTropas();
   else { var tsE=tropasDoLote(lote.id); if(tsE.length===1){ tsE[0].parcela.qtd=lote.qtd; tsE[0].tropa.manga=lote.manga||tsE[0].tropa.manga||''; tsE[0].tropa.mangaData=lote.mangaData||tsE[0].tropa.mangaData||''; tsE[0].tropa.mangaDias=lote.mangaDias||tsE[0].tropa.mangaDias||0; } else if(tsE.length>1){ var somaP=tsE.reduce(function(a,x){return a+x.parcela.qtd;},0); if(somaP!==lote.qtd){ tsE.sort(function(a,b){return b.parcela.qtd-a.parcela.qtd;}); tsE[0].parcela.qtd=Math.max(0,tsE[0].parcela.qtd+(lote.qtd-somaP)); removerTropasVazias(); } } }
@@ -3204,6 +3206,150 @@ function deletarCusto(id){
   confirmarModal('Remover este custo?', '🗑️', 'Remover', function(){
     state.custos=state.custos.filter(function(c){return c.id!==id;});
     saveToFirebase();toast('🗑️ Custo removido.');renderCustos();
+  });
+}
+
+// ===== ENTRADAS E HISTÓRICO DO LOTE =====
+// lote.movimentos = [{id, data, tipo:'entrada'|'ajuste'|'saida', motivo, qtd (+/-), obs, sexo, maeBrinco, animalId, tropaId}]
+// Baixas e vendas continuam nos registros delas (state.baixas / state.vendas) e entram no histórico daqui.
+function hojeLocalISO(){ var d=new Date(); var z=function(n){return n<10?'0'+n:n;}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function registrarMovLote(lote, mov){
+  if(!lote.movimentos) lote.movimentos=[];
+  var m={ id:Date.now()+Math.floor(Math.random()*1000), data:mov.data||hojeLocalISO(), tipo:mov.tipo||'ajuste', motivo:mov.motivo||'', qtd:mov.qtd||0, obs:mov.obs||'' };
+  ['sexo','maeBrinco','animalId','tropaId'].forEach(function(k){ if(mov[k]!=null && mov[k]!=='') m[k]=mov[k]; });
+  lote.movimentos.push(m);
+  return m;
+}
+var MOTIVOS_ENTRADA={ nascimento:'🍼 Nascimento', compra:'🛒 Compra', transferencia:'🔀 Veio de outro lote', outro:'➕ Outro', ajuste:'✏️ Ajuste', troca:'💱 Troca' };
+var MOTIVOS_BAIXA_TXT={ morte:'💀 Morte', roubo:'Roubo', descarte:'Descarte', consumo:'Consumo', fim_contrato:'📁 Fim de contrato', outro:'Outro' };
+function eventosHistoricoLote(l){
+  var ev=[];
+  (l.movimentos||[]).forEach(function(m){
+    var t=(MOTIVOS_ENTRADA[m.motivo]||m.motivo||'Movimento');
+    if(m.motivo==='nascimento'){ var d=[]; if(m.sexo) d.push(m.sexo==='macho'?'macho':'fêmea'); if(m.maeBrinco) d.push('mãe brinco '+m.maeBrinco); if(d.length) t+=' ('+d.join(', ')+')'; }
+    if(m.obs && m.motivo!=='ajuste' && m.motivo!=='troca') t+=' · '+m.obs; else if(m.obs) t=m.obs;
+    ev.push({data:m.data||'', id:m.id||0, qtd:m.qtd||0, txt:t, movId:m.id, tipo:m.tipo});
+  });
+  (state.baixas||[]).forEach(function(b){ if(String(b.loteId)!==String(l.id)) return; ev.push({data:b.data||'', id:b.id||0, qtd:-(b.qtd||0), txt:'📉 Baixa: '+(MOTIVOS_BAIXA_TXT[b.motivo]||b.motivo||'')+(b.obs?' · '+b.obs:'')}); });
+  (state.vendas||[]).forEach(function(v){ if(String(v.loteId)!==String(l.id)) return; ev.push({data:v.data||'', id:v.id||0, qtd:-(v.qtd||0), txt:'💵 Venda'+(v.preco?' · '+fmt(v.preco)+'/@':'')}); });
+  ev.sort(function(a,b){ return a.data===b.data ? a.id-b.id : (a.data<b.data?-1:1); });
+  var soma=ev.reduce(function(a,e){ return a+e.qtd; },0);
+  var corrente=(l.qtd||0)-soma;
+  var inicio=corrente;
+  ev.forEach(function(e){ corrente+=e.qtd; e.depois=corrente; });
+  return {inicio:inicio, eventos:ev};
+}
+function fmtDataBR(iso){ return iso ? new Date(iso+'T00:00:00').toLocaleDateString('pt-BR') : '—'; }
+function htmlHistoricoLote(l){
+  var h=eventosHistoricoLote(l);
+  var ultimaEntrada=(l.movimentos||[]).filter(function(m){ return m.tipo==='entrada'; }).slice(-1)[0];
+  var out='<details style="grid-column:1/-1;margin-top:.2rem"><summary style="cursor:pointer;color:var(--green);font-weight:600">📜 Histórico'+(h.eventos.length?' ('+h.eventos.length+')':'')+'</summary>';
+  out+='<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.45rem .6rem;margin-top:.3rem;font-size:.76rem;line-height:1.55">';
+  out+='<div>'+fmtDataBR(l.data)+' · '+(h.eventos.length?'começou com':'lote criado com')+' <strong style="color:var(--text)">'+h.inicio+'</strong> cab.</div>';
+  h.eventos.forEach(function(e){
+    var cor=e.qtd>0?'var(--green)':e.qtd<0?'var(--red)':'var(--clay)';
+    out+='<div>'+fmtDataBR(e.data)+' · <strong style="color:'+cor+'">'+(e.qtd>0?'+':'')+e.qtd+'</strong> '+e.txt+' → <strong style="color:var(--text)">'+e.depois+'</strong> cab.</div>';
+  });
+  if(ultimaEntrada && perfil==='dono') out+='<button class="btn sm outline" style="margin-top:.35rem;font-size:.72rem" onclick="desfazerEntradaLote('+l.id+','+ultimaEntrada.id+')">↩️ Desfazer última entrada</button>';
+  out+='</div></details>';
+  return out;
+}
+function abrirEntradaLote(loteId){
+  var l=state.lotes.find(function(x){ return x.id===loteId; }); if(!l) return;
+  var ex=document.getElementById('modal-entrada-lote'); if(ex) ex.parentNode.removeChild(ex);
+  window.scrollTo(0,0);
+  var ts=tropasDoLote(l.id);
+  var tropaSel = ts.length>1 ? '<div class="field" style="margin-bottom:.7rem"><label>Entra em qual tropa?</label><select id="el-tropa">'+ts.sort(function(a,b){return b.parcela.qtd-a.parcela.qtd;}).map(function(x){ return '<option value="'+x.tropa.id+'">'+x.tropa.nome+' ('+x.parcela.qtd+') · '+(x.tropa.manga||'—')+'</option>'; }).join('')+'</select></div>' : '';
+  var ov=document.createElement('div'); ov.id='modal-entrada-lote';
+  ov.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box';
+  var bx=document.createElement('div');
+  bx.style.cssText='background:var(--card);border-radius:16px;padding:1.3rem;width:92%;max-width:380px;box-sizing:border-box;max-height:88vh;overflow-y:auto';
+  bx.innerHTML='<div style="font-weight:700;font-size:1rem;margin-bottom:.2rem;color:var(--text)">➕ Entrada no lote</div>'+
+    '<div style="font-size:.8rem;color:var(--clay);margin-bottom:.9rem">'+l.nome+' · hoje com <strong>'+(l.qtd||0)+'</strong> cab.</div>'+
+    '<div class="field" style="margin-bottom:.7rem"><label>Motivo</label><select id="el-motivo" onchange="atualizarFormEntradaLote()"><option value="nascimento">🍼 Nascimento</option><option value="compra">🛒 Compra</option><option value="transferencia">🔀 Veio de outro lote</option><option value="outro">➕ Outro</option></select></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">'+
+      '<div class="field" style="margin-bottom:.7rem"><label>Data</label><input type="date" id="el-data" value="'+hojeLocalISO()+'"></div>'+
+      '<div class="field" style="margin-bottom:.7rem"><label>Quantidade</label><input type="number" id="el-qtd" min="1" step="1" value="1" oninput="atualizarFormEntradaLote()"></div>'+
+    '</div>'+
+    '<div id="el-nasc-campos" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">'+
+      '<div class="field" style="margin-bottom:.7rem"><label>Sexo</label><select id="el-sexo"><option value="femea">Fêmea</option><option value="macho">Macho</option></select></div>'+
+      '<div class="field" style="margin-bottom:.7rem"><label>Brinco da mãe (opcional)</label><input type="text" id="el-mae" placeholder="ex.: 23"></div>'+
+    '</div>'+
+    tropaSel+
+    '<div class="field" style="margin-bottom:.7rem"><label>Observação</label><input type="text" id="el-obs" placeholder="opcional"></div>'+
+    '<div id="el-animal-wrap" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.55rem .65rem;margin-bottom:.8rem;font-size:.8rem">'+
+      '<label style="display:flex;gap:.45rem;align-items:center;cursor:pointer"><input type="checkbox" id="el-animal" onchange="atualizarFormEntradaLote()" style="width:17px;height:17px;accent-color:var(--green)"> Cadastrar também em 🐮 Animais</label>'+
+      '<div id="el-brinco-wrap" class="field" style="display:none;margin-top:.5rem;margin-bottom:0"><label>Brinco do bezerro</label><input type="text" id="el-brinco"></div>'+
+    '</div>'+
+    '<div id="el-aviso-compra" style="display:none;font-size:.74rem;color:var(--clay);margin-bottom:.8rem">ℹ️ O preço e o peso de entrada do lote não mudam. Se o animal comprado tiver preço bem diferente, o melhor é criar um lote novo.</div>'+
+    '<div style="display:flex;gap:.5rem">'+
+      '<button id="el-cancel" style="flex:1;padding:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:.9rem;cursor:pointer;color:var(--text)">Cancelar</button>'+
+      '<button id="el-ok" style="flex:1;padding:.75rem;background:var(--green);color:#FFF;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer">Registrar</button>'+
+    '</div>';
+  ov.appendChild(bx); document.body.appendChild(ov);
+  document.getElementById('el-cancel').addEventListener('click', function(){ ov.parentNode.removeChild(ov); });
+  document.getElementById('el-ok').addEventListener('click', function(){ salvarEntradaLote(loteId); });
+  atualizarFormEntradaLote();
+}
+function atualizarFormEntradaLote(){
+  var mot=document.getElementById('el-motivo').value, q=parseInt(document.getElementById('el-qtd').value)||0;
+  var ehNasc=mot==='nascimento';
+  document.getElementById('el-nasc-campos').style.display = (ehNasc && q<=1) ? 'grid' : 'none';
+  document.getElementById('el-animal-wrap').style.display = q===1 ? '' : 'none';
+  document.getElementById('el-brinco-wrap').style.display = (q===1 && document.getElementById('el-animal').checked) ? '' : 'none';
+  document.getElementById('el-aviso-compra').style.display = mot==='compra' ? '' : 'none';
+}
+function salvarEntradaLote(loteId){
+  var l=state.lotes.find(function(x){ return x.id===loteId; }); if(!l) return;
+  if(!dadosCarregados) return toast('Dados ainda não carregaram','error');
+  var mot=document.getElementById('el-motivo').value;
+  var q=parseInt(document.getElementById('el-qtd').value)||0;
+  var data=document.getElementById('el-data').value||hojeLocalISO();
+  if(q<1) return toast('Informe a quantidade','error');
+  if(data>hojeLocalISO()) return toast('A data não pode ser no futuro','error');
+  var ehNasc = mot==='nascimento' && q===1;
+  var sexo = ehNasc ? document.getElementById('el-sexo').value : '';
+  var mae = ehNasc ? document.getElementById('el-mae').value.trim() : '';
+  var obs = document.getElementById('el-obs').value.trim();
+  var criarAnimal = q===1 && document.getElementById('el-animal').checked;
+  var brinco = criarAnimal ? document.getElementById('el-brinco').value.trim() : '';
+  if(criarAnimal && !brinco) return toast('Informe o brinco do bezerro (ou desmarque a caixinha)','error');
+  if(criarAnimal && state.animais.find(function(a){ return a.brinco===brinco; })) return toast('Brinco '+brinco+' já cadastrado!','error');
+  var selT=document.getElementById('el-tropa');
+  // tropa que recebe: a escolhida, senão a principal do lote; sem tropa, o migrarTropas cria uma
+  var tropa = selT ? (state.tropas||[]).find(function(t){ return String(t.id)===String(selT.value); }) : tropaPrincipalDoLote(l.id);
+  var animalId=null;
+  if(criarAnimal){
+    animalId=Date.now()+Math.floor(Math.random()*1000);
+    state.animais.push({id:animalId,brinco:brinco,loteId:l.id,tipo:mot==='nascimento'?'bezerro':tipoAnimalDoLote(l),raca:'',peso:null,sexo:sexo||'femea',
+      nascimento:mot==='nascimento'?data:null,entrada:data,status:'ativo',partoUltimo:null,partoProximo:null,
+      obs:(mot==='nascimento'?'Nasceu na fazenda'+(mae?' · mãe brinco '+mae:''):(MOTIVOS_ENTRADA[mot]||'Entrada'))+(obs?' · '+obs:''),marca:'',foto:null,eventos:[],pesagens:[],brincosAnteriores:[]});
+  }
+  if(l.tipo==='encerrado' && l.tipoAnterior){ l.tipo=l.tipoAnterior; }
+  l.qtd=(l.qtd||0)+q;
+  if(tropa){
+    var p=(tropa.parcelas||[]).find(function(x){ return String(x.loteId)===String(l.id); });
+    if(p) p.qtd=(p.qtd||0)+q; else { if(!tropa.parcelas) tropa.parcelas=[]; tropa.parcelas.push({loteId:l.id, qtd:q, pesoAtual:l.pesoAtual||l.pesoEntrada||null}); }
+    registrarHistoricoTropa(tropa, '+'+q+' no '+l.nome+' ('+(MOTIVOS_ENTRADA[mot]||mot).replace(/^\S+ /,'').toLowerCase()+')');
+  } else migrarTropas();
+  registrarMovLote(l, {data:data, tipo:'entrada', motivo:mot, qtd:q, obs:obs, sexo:sexo, maeBrinco:mae, animalId:animalId, tropaId:tropa?tropa.id:null});
+  saveToFirebase();
+  var ov=document.getElementById('modal-entrada-lote'); if(ov) ov.parentNode.removeChild(ov);
+  toast('✅ +'+q+' no '+l.nome+' → '+l.qtd+' cab.'+(criarAnimal?' · brinco '+brinco+' cadastrado':''));
+  renderRebanho(); renderDashboard();
+}
+function desfazerEntradaLote(loteId, movId){
+  var l=state.lotes.find(function(x){ return x.id===loteId; }); if(!l) return;
+  var m=(l.movimentos||[]).find(function(x){ return x.id===movId && x.tipo==='entrada'; }); if(!m) return;
+  if((l.qtd||0) < m.qtd) return toast('O lote tem só '+(l.qtd||0)+' cab. — não dá para tirar '+m.qtd+'. Confira as baixas.','error');
+  var an = m.animalId ? state.animais.find(function(a){ return a.id===m.animalId; }) : null;
+  confirmarModal('Desfazer a entrada de '+fmtDataBR(m.data)+' (+'+m.qtd+' '+(MOTIVOS_ENTRADA[m.motivo]||'')+')? O lote volta para '+((l.qtd||0)-m.qtd)+' cab.'+(an?' O brinco '+an.brinco+' sai de Animais.':''), '↩️', 'Desfazer', function(){
+    l.qtd=(l.qtd||0)-m.qtd;
+    ajustarParcelasAposSaida(l.id, m.qtd, m.tropaId||null); removerTropasVazias();
+    if(an) state.animais=state.animais.filter(function(a){ return a.id!==an.id; });
+    l.movimentos=l.movimentos.filter(function(x){ return x.id!==movId; });
+    saveToFirebase(); toast('↩️ Entrada desfeita — '+l.nome+' com '+l.qtd+' cab.');
+    renderRebanho(); renderDashboard();
   });
 }
 
@@ -5372,6 +5518,7 @@ function salvarTroca(ov){
   custoTotal+=qtd1*state.lotes[idx1].pesoEntrada*state.lotes[idx1].precoCompra;
   lotesNomes.push(state.lotes[idx1].nome+' ('+qtd1+' cab.)');
   state.lotes[idx1].qtd-=qtd1;
+  registrarMovLote(state.lotes[idx1], {data:data, tipo:'saida', motivo:'troca', qtd:-qtd1, obs:'Troca por bezerras (novo lote '+nomeNovo+')'});
   if(state.lotes[idx1].qtd===0){ state.lotes[idx1].tipoAnterior=state.lotes[idx1].tipo; state.lotes[idx1].tipo='encerrado'; }
   if(lote2Id&&qtd2>0){
     var idx2=-1;
@@ -5382,6 +5529,7 @@ function salvarTroca(ov){
         custoTotal+=qtd2*state.lotes[idx2].pesoEntrada*state.lotes[idx2].precoCompra;
         lotesNomes.push(state.lotes[idx2].nome+' ('+qtd2+' cab.)');
         state.lotes[idx2].qtd-=qtd2;
+        registrarMovLote(state.lotes[idx2], {data:data, tipo:'saida', motivo:'troca', qtd:-qtd2, obs:'Troca por bezerras (novo lote '+nomeNovo+')'});
         if(state.lotes[idx2].qtd===0){ state.lotes[idx2].tipoAnterior=state.lotes[idx2].tipo; state.lotes[idx2].tipo='encerrado'; }
       }
     }
@@ -7166,6 +7314,7 @@ function aprovarSolicitacao(solId){
     if(!lote){ toast('Lote não encontrado','error'); return; }
     lote.manga = s.novaManga;
     lote.mangaData = new Date().toISOString().split('T')[0];
+    if((lote.qtd||0) !== (s.novaQtd||0)) registrarMovLote(lote, {tipo:'ajuste', motivo:'ajuste', qtd:(s.novaQtd||0)-(lote.qtd||0), obs:'Mudança pedida pelo vaqueiro e aprovada'+(s.motivo?': '+s.motivo:'')});
     lote.qtd = s.novaQtd;
     saveToFirebase();
     // Update solicitacao status
