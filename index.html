@@ -281,6 +281,8 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 }
 .collapse-body.open{display:block;}
 
+</style>
+<style id="css-novo">
 /* ===== FASE 1: navegação embaixo, sub-abas, ações rápidas, "Precisa de atenção" e base visual ===== */
 :root{ --font-ui:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
 body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;}
@@ -312,7 +314,8 @@ nav#main-nav button.active .bn-ic{background:var(--green-light);}
 nav#main-nav button:not(.active),nav#main-nav button:not(.active):hover{background:none;color:var(--clay)!important;}
 nav#main-nav .bn-badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:.62rem;line-height:17px;font-weight:700;}
 [data-theme="dark"] nav#main-nav button.active{color:var(--wheat);}
-main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
+main{padding-bottom:1rem!important;}
+#app-screen{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 .fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));right:16px;width:58px;height:58px;font-size:2rem;font-weight:300;background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);line-height:1;}
 [data-theme="dark"] .fab{background:var(--wheat);color:var(--earth);}
 .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
@@ -1029,6 +1032,17 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
     <div id="config" class="section">
 
       <div class="config-group">
+        <div class="config-group-title">🎨 Visual do app</div>
+        <div class="config-item" onclick="alternarVisual()">
+          <div class="config-item-left">
+            <div class="config-icon green">✨</div>
+            <div><div class="config-label">Visual novo</div><div class="config-sub" id="cfg-visual-sub">Barra embaixo, botão + e "Precisa de atenção". Desligado = visual clássico (abas no topo).</div></div>
+          </div>
+          <button class="toggle" id="toggle-visual" onclick="event.stopPropagation();alternarVisual()"></button>
+        </div>
+      </div>
+
+      <div class="config-group">
         <div class="config-group-title">🔐 Segurança &amp; Acesso</div>
         <div class="config-item" id="cfg-biometria">
           <div class="config-item-left">
@@ -1168,7 +1182,8 @@ main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06c</div>
+    <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
 
@@ -2499,6 +2514,26 @@ var NAV_GRUPOS_VAQUEIRO = [
 ];
 var SUB_ROTULOS = { rebanho:'Lotes', mapa:'Tropas e mapa', animais:'Animais', custos:'Custos', projecao:'Projeção', simulador:'Simulador', notas:'Notas', alertas:'Alertas', config:'Ajustes', suplementacao:'Estoque', dashboard:'Início', 'dashboard-vaqueiro':'Início' };
 var _ultimaSecaoGrupo = {};
+// ===== VISUAL NOVO x CLÁSSICO (escolha guardada só neste celular) =====
+function visualClassico(){ try { return localStorage.getItem('fazenda_visual')==='classico'; } catch(e){ return false; } }
+function aplicarVisual(){
+  var cl=visualClassico();
+  var css=document.getElementById('css-novo'); if(css) css.disabled=cl;
+  document.body.classList.toggle('ui-classico', cl);
+  var fab=document.getElementById('fab-btn'); if(fab) fab.textContent = cl ? '⚡' : '+';
+  var tg=document.getElementById('toggle-visual'); if(tg) tg.classList.toggle('on', !cl);
+  var lk=document.getElementById('link-visual'); if(lk) lk.textContent = cl ? '✨ Usar visual novo' : 'Usar visual clássico';
+  ['atencao-card','atencao-card-vaq'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = cl ? 'none' : ''; });
+  if(cl){ var sub=document.getElementById('sub-nav'); if(sub){ sub.style.display='none'; sub.innerHTML=''; } }
+}
+function alternarVisual(){
+  var cl=!visualClassico();
+  try { localStorage.setItem('fazenda_visual', cl ? 'classico' : 'novo'); } catch(e){}
+  var atual=document.querySelector('.section.active'); var id=atual?atual.id:(perfil==='dono'?'dashboard':'dashboard-vaqueiro');
+  aplicarVisual();
+  if(perfil){ buildNav(); showSectionById(id); try { renderAtencao(); } catch(e){} }
+  toast(cl ? '↩️ Visual clássico' : '✨ Visual novo');
+}
 function gruposNav(){ return perfil==='dono' ? NAV_GRUPOS_DONO : NAV_GRUPOS_VAQUEIRO; }
 function grupoDaSecao(id){ var gs=gruposNav(); for(var i=0;i<gs.length;i++){ if(gs[i].secoes.indexOf(id)>=0) return gs[i]; } return null; }
 function irParaGrupo(gid){
@@ -2509,6 +2544,13 @@ function irParaGrupo(gid){
   showSectionById(alvo); window.scrollTo(0,0);
 }
 function buildNav(){
+  aplicarVisual();
+  if(visualClassico()){
+    var items=perfil==='dono'?NAV_DONO:NAV_VAQUEIRO, h='';
+    items.forEach(function(it){ h+='<button onclick="showSectionById(\''+it.id+'\')" id="nav-'+it.id+'">'+it.label+'</button>'; });
+    document.getElementById('main-nav').innerHTML=h;
+    return;
+  }
   var html='';
   gruposNav().forEach(function(g){
     html+='<button type="button" onclick="irParaGrupo(\''+g.id+'\')" id="bn-'+g.id+'"><span class="bn-ic">'+(NAV_ICONES[g.id]||'')+'</span>'+g.label+'<span class="bn-badge" id="bn-badge-'+g.id+'" style="display:none"></span></button>';
@@ -2516,6 +2558,7 @@ function buildNav(){
   document.getElementById('main-nav').innerHTML=html;
 }
 function atualizarNavegacao(id){
+  if(visualClassico()){ var nb=document.getElementById('nav-'+id); if(nb) nb.classList.add('active'); return; }
   var g=grupoDaSecao(id);
   document.querySelectorAll('#main-nav button').forEach(function(b){ b.classList.toggle('active', !!g && b.id==='bn-'+g.id); });
   var sub=document.getElementById('sub-nav'); if(!sub) return;
@@ -3398,6 +3441,7 @@ function coletarPendencias(){
 var _atencaoTodas=false;
 function renderAtencao(){
   var el=document.getElementById(perfil==='dono'?'atencao-card':'atencao-card-vaq'); if(!el) return;
+  if(visualClassico()){ el.innerHTML=''; return; }
   var it=coletarPendencias();
   var urgentes=it.filter(function(x){ return x.nivel!=='blue'; }).length;
   var bd=document.getElementById('bn-badge-inicio'); if(bd){ bd.style.display=urgentes?'':'none'; bd.textContent=urgentes>9?'9+':urgentes; }
@@ -3445,6 +3489,7 @@ function irParaForm(secao, formId){
 }
 function irParaNovaNota(){ showSectionById('notas'); setTimeout(function(){ openCollapse('body-todo'); var i=document.getElementById('todo-input'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } }, 200); }
 function abrirAcoesRapidas(){
+  if(visualClassico()) return abrirModalRapido();
   var itens;
   if(perfil==='dono'){
     itens=[
