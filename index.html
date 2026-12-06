@@ -280,6 +280,75 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
   box-shadow:var(--shadow);
 }
 .collapse-body.open{display:block;}
+
+/* ===== FASE 1: navegação embaixo, sub-abas, ações rápidas, "Precisa de atenção" e base visual ===== */
+:root{ --font-ui:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+body{font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;}
+/* cabeçalho mais baixo */
+header{padding:.5rem .75rem;}
+.logo-sub{display:none;}
+.logo-title{font-size:1.05rem;}
+.logo-icon{width:32px;height:32px;}
+/* rótulos legíveis (sem letra de máquina, sem caixa-alta) */
+.kpi-label,.card-title,.field label,.config-group-title,th,.kpi-sub,.mapa-block-label{font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;}
+.kpi-label{font-size:.78rem;font-weight:600;color:var(--clay);}
+.kpi-sub{font-size:.74rem;}
+.kpi-value{font-family:var(--font-ui);font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
+.card-title{font-size:.95rem;font-weight:700;color:var(--text);border-bottom:none;padding-bottom:0;margin-bottom:.7rem;}
+.field label{font-size:.8rem;font-weight:600;color:var(--text2);}
+.config-group-title{font-size:.8rem;font-weight:700;}
+.badge{font-family:var(--font-ui);font-weight:600;}
+.result-row .value{font-family:var(--font-ui);font-variant-numeric:tabular-nums;}
+.result-row .value.big{font-family:var(--font-ui);}
+.modal-title{font-family:var(--font-ui);font-weight:700;color:var(--text);}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+/* barra de navegação fixa embaixo */
+nav#main-nav{position:fixed;left:0;right:0;bottom:0;z-index:150;margin:0;border-radius:0;border:none;border-top:1px solid var(--border);background:var(--nav-bg);display:flex;flex-wrap:nowrap;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.06);}
+nav#main-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;min-height:56px;border-radius:12px;background:none;color:var(--clay);font-size:.7rem;font-weight:700;position:relative;}
+nav#main-nav button .bn-ic{width:42px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;}
+nav#main-nav button svg{width:22px;height:22px;}
+nav#main-nav button.active{background:none;color:var(--green);}
+nav#main-nav button.active .bn-ic{background:var(--green-light);}
+nav#main-nav button:not(.active),nav#main-nav button:not(.active):hover{background:none;color:var(--clay)!important;}
+nav#main-nav .bn-badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:.62rem;line-height:17px;font-weight:700;}
+[data-theme="dark"] nav#main-nav button.active{color:var(--wheat);}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
+.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));right:16px;width:58px;height:58px;font-size:2rem;font-weight:300;background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);line-height:1;}
+[data-theme="dark"] .fab{background:var(--wheat);color:var(--earth);}
+.toast{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+/* sub-abas do grupo (ex.: Lotes · Tropas e mapa · Animais) */
+.sub-nav{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 0 .9rem;padding:.1rem 0;}
+.sub-nav::-webkit-scrollbar{display:none;}
+.sub-nav button{flex-shrink:0;border:1px solid var(--border2);background:var(--card);color:var(--text2);border-radius:20px;padding:.5rem .95rem;font-size:.85rem;font-weight:600;font-family:var(--font-ui);cursor:pointer;min-height:40px;}
+.sub-nav button.active{background:var(--green);border-color:var(--green);color:#fff;}
+[data-theme="dark"] .sub-nav button.active{background:var(--wheat);border-color:var(--wheat);color:var(--earth);}
+.pg-titulo{font-size:1.25rem;font-weight:800;color:var(--text);margin:.1rem 0 .8rem;letter-spacing:-.01em;}
+/* folha de baixo (ações rápidas e escolhas) */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-end;justify-content:center;}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:.6rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));max-height:85vh;overflow-y:auto;animation:sheetUp .2s ease;}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-alca{width:40px;height:4px;border-radius:2px;background:var(--border2);margin:.2rem auto .7rem;}
+.sheet-titulo{font-size:1.05rem;font-weight:800;color:var(--text);margin:0 0 .6rem;}
+.sheet-item{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:none;border:none;border-radius:12px;padding:.7rem .5rem;cursor:pointer;color:var(--text);font-family:var(--font-ui);}
+.sheet-item:active{background:var(--bg);}
+.sheet-item .si-ic{width:42px;height:42px;border-radius:12px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+.sheet-item .si-t{font-size:.95rem;font-weight:700;line-height:1.2;}
+.sheet-item .si-s{font-size:.78rem;color:var(--clay);margin-top:.1rem;}
+.sheet-item .si-dir{margin-left:auto;white-space:nowrap;padding-left:.4rem;color:var(--clay);font-size:.85rem;font-variant-numeric:tabular-nums;}
+/* Precisa de atenção */
+.atencao{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem;margin-bottom:1rem;}
+.atencao-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;}
+.atencao-h .t{font-size:1.05rem;font-weight:800;color:var(--text);}
+.at-item{display:flex;align-items:flex-start;gap:.7rem;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:.75rem .15rem;cursor:pointer;color:var(--text);font-family:var(--font-ui);}
+.at-item:first-of-type{border-top:none;}
+.at-dot{width:10px;height:10px;border-radius:50%;margin-top:.35rem;flex-shrink:0;}
+.at-dot.red{background:var(--red);} .at-dot.yellow{background:var(--gold-mid);} .at-dot.blue{background:var(--sky);}
+.at-t{font-size:.92rem;font-weight:700;line-height:1.25;}
+.at-s{font-size:.78rem;color:var(--clay);margin-top:.15rem;line-height:1.3;}
+.at-seta{margin-left:auto;color:var(--clay);padding-left:.4rem;}
+.at-ok{display:flex;gap:.6rem;align-items:center;color:var(--green-mid);font-weight:700;font-size:.92rem;padding:.3rem 0;}
+.at-mais{background:none;border:none;color:var(--green);font-weight:700;font-size:.85rem;padding:.5rem 0 0;cursor:pointer;}
+@media(min-width:900px){ nav#main-nav{max-width:640px;margin:0 auto;left:0;right:0;border-radius:18px 18px 0 0;border:1px solid var(--border);} }
 </style>
 </head>
 <body>
@@ -347,8 +416,10 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
   <nav id="main-nav"></nav>
 
   <main>
+    <div id="sub-nav" class="sub-nav" style="display:none"></div>
     <!-- DASHBOARD -->
     <div id="dashboard" class="section active">
+      <div id="atencao-card"></div>
 
       <div class="kpi-grid" id="kpi-grid"></div>
       <div class="card"><div class="card-title">🧂 Suplementação da época</div><div id="supl-epoca"></div></div>
@@ -691,6 +762,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     <!-- DASHBOARD VAQUEIRO -->
     <div id="dashboard-vaqueiro" class="section">
+      <div id="atencao-card-vaq"></div>
       <div class="kpi-grid">
         <div class="kpi green" style="grid-column:1/-1">
           <div class="kpi-label">Total de Cabeças</div>
@@ -1096,7 +1168,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06b</div>
   </main>
 </div>
 
@@ -1296,7 +1368,7 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
 </div>
 
 <div class="toast" id="toast"></div>
-<button class="fab" id="fab-btn" onclick="abrirModalRapido()" style="display:none">⚡</button>
+<button class="fab" id="fab-btn" onclick="abrirAcoesRapidas()" aria-label="Registrar" style="display:none">+</button>
 
 <!-- Bridge: wires static HTML events to module functions after page loads -->
 <script>
@@ -2403,11 +2475,54 @@ function alterarSenhaVaqueiro(){
 // NAV
 var NAV_DONO=[{id:'dashboard',label:'Dashboard'},{id:'animais',label:'🐮 Animais'},{id:'suplementacao',label:'Suplementação'},{id:'rebanho',label:'Rebanho'},{id:'custos',label:'Custos'},{id:'projecao',label:'Projeção'},{id:'simulador',label:'🧮 Simular'},{id:'notas',label:'📋 Notas'},{id:'alertas',label:'🔔 Alertas'},{id:'mapa',label:'🗺️ Mapa'},{id:'config',label:'⚙️ Config'}];
 var NAV_VAQUEIRO=[{id:'dashboard-vaqueiro',label:'🏠 Início'},{id:'animais',label:'🐮 Animais'},{id:'suplementacao',label:'📦 Estoque'},{id:'notas',label:'📋 Notas'},{id:'mapa',label:'🗺️ Mapa'}];
+// ===== NAVEGAÇÃO: barra embaixo (grupos) + sub-abas no topo =====
+var NAV_ICONES = {
+  inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  rebanho:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8c0-2 1-3 2-3M19 8c0-2-1-3-2-3"/><path d="M6 8h12l-1 6c-.3 2-1.6 3-3 3h-4c-1.4 0-2.7-1-3-3z"/><path d="M10 17v3M14 17v3"/><circle cx="10" cy="11" r=".6" fill="currentColor"/><circle cx="14" cy="11" r=".6" fill="currentColor"/></svg>',
+  estoque:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+  financeiro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>',
+  notas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+var NAV_GRUPOS_DONO = [
+  {id:'inicio', label:'Início', secoes:['dashboard']},
+  {id:'rebanho', label:'Rebanho', secoes:['rebanho','mapa','animais']},
+  {id:'estoque', label:'Estoque', secoes:['suplementacao']},
+  {id:'financeiro', label:'Financeiro', secoes:['custos','projecao','simulador']},
+  {id:'mais', label:'Mais', secoes:['notas','alertas','config']}
+];
+var NAV_GRUPOS_VAQUEIRO = [
+  {id:'inicio', label:'Início', secoes:['dashboard-vaqueiro']},
+  {id:'rebanho', label:'Rebanho', secoes:['mapa','animais']},
+  {id:'estoque', label:'Estoque', secoes:['suplementacao']},
+  {id:'notas', label:'Notas', secoes:['notas']}
+];
+var SUB_ROTULOS = { rebanho:'Lotes', mapa:'Tropas e mapa', animais:'Animais', custos:'Custos', projecao:'Projeção', simulador:'Simulador', notas:'Notas', alertas:'Alertas', config:'Ajustes', suplementacao:'Estoque', dashboard:'Início', 'dashboard-vaqueiro':'Início' };
+var _ultimaSecaoGrupo = {};
+function gruposNav(){ return perfil==='dono' ? NAV_GRUPOS_DONO : NAV_GRUPOS_VAQUEIRO; }
+function grupoDaSecao(id){ var gs=gruposNav(); for(var i=0;i<gs.length;i++){ if(gs[i].secoes.indexOf(id)>=0) return gs[i]; } return null; }
+function irParaGrupo(gid){
+  var g=gruposNav().filter(function(x){ return x.id===gid; })[0]; if(!g) return;
+  var alvo=_ultimaSecaoGrupo[gid] || g.secoes[0];
+  var atual=document.querySelector('.section.active');
+  if(atual && g.secoes.indexOf(atual.id)>=0) alvo=g.secoes[0]===atual.id ? atual.id : g.secoes[0]; // tocar de novo no grupo volta para a 1ª aba
+  showSectionById(alvo); window.scrollTo(0,0);
+}
 function buildNav(){
-  var items=perfil==='dono'?NAV_DONO:NAV_VAQUEIRO;
   var html='';
-  items.forEach(function(it){ html+='<button onclick="showSectionById(\''+it.id+'\')" id="nav-'+it.id+'">'+it.label+'</button>'; });
+  gruposNav().forEach(function(g){
+    html+='<button type="button" onclick="irParaGrupo(\''+g.id+'\')" id="bn-'+g.id+'"><span class="bn-ic">'+(NAV_ICONES[g.id]||'')+'</span>'+g.label+'<span class="bn-badge" id="bn-badge-'+g.id+'" style="display:none"></span></button>';
+  });
   document.getElementById('main-nav').innerHTML=html;
+}
+function atualizarNavegacao(id){
+  var g=grupoDaSecao(id);
+  document.querySelectorAll('#main-nav button').forEach(function(b){ b.classList.toggle('active', !!g && b.id==='bn-'+g.id); });
+  var sub=document.getElementById('sub-nav'); if(!sub) return;
+  if(g){ _ultimaSecaoGrupo[g.id]=id; }
+  if(!g || g.secoes.length<2){ sub.style.display='none'; sub.innerHTML=''; return; }
+  sub.style.display='flex';
+  sub.innerHTML=g.secoes.map(function(sid){ return '<button type="button" class="'+(sid===id?'active':'')+'" onclick="showSectionById(\''+sid+'\');window.scrollTo(0,0)">'+(SUB_ROTULOS[sid]||sid)+'</button>'; }).join('');
 }
 function showSection(btn,id){
   document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
@@ -2423,8 +2538,7 @@ function showSectionById(id){
   document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
   var sec = document.getElementById(id);
   if(sec) sec.classList.add('active');
-  var nb = document.getElementById('nav-'+id);
-  if(nb) nb.classList.add('active');
+  atualizarNavegacao(id);
   // Render section data
   if(id==='dashboard') renderDashboard();
   else if(id==='rebanho'){
@@ -2480,6 +2594,7 @@ function applyPerfilUI(){
 
 // ===== RENDERS =====
 function renderDashboard(){
+  try { renderAtencao(); } catch(e){ console.warn('atencao', e); }
   try { renderSuplEpoca(); } catch(e){ console.warn('supl epoca', e); }
   var totalCabecas=state.lotes.reduce(function(a,l){return a+l.qtd;},0);
   var novilhas=state.lotes.filter(function(l){return l.tipo==='novilha';});
@@ -3207,6 +3322,150 @@ function deletarCusto(id){
     state.custos=state.custos.filter(function(c){return c.id!==id;});
     saveToFirebase();toast('🗑️ Custo removido.');renderCustos();
   });
+}
+
+// ===== INÍCIO: "PRECISA DE ATENÇÃO" =====
+var _solicPendentes = 0, _solicBuscaTs = 0;
+function buscarSolicitacoesPendentes(){
+  if(perfil!=='dono' || fazendaAtiva==='mae') { _solicPendentes=0; return; }
+  if(Date.now()-_solicBuscaTs < 60000) return;
+  _solicBuscaTs = Date.now();
+  db.ref('fazenda_solicitacoes').orderByChild('status').equalTo('pendente').once('value').then(function(snap){
+    var d=snap.val()||{};
+    var n=Object.keys(d).map(function(k){ return d[k]; }).filter(function(x){ return x && x.status==='pendente' && (!x.fazenda || x.fazenda===fazendaAtiva); }).length;
+    if(n!==_solicPendentes){ _solicPendentes=n; renderAtencao(); }
+  }).catch(function(){});
+}
+function diasAte(iso){ if(!iso) return null; var h=new Date(); h.setHours(0,0,0,0); return Math.round((new Date(iso+'T00:00:00')-h)/86400000); }
+function coletarPendencias(){
+  var it=[]; var dono = perfil==='dono';
+  var add=function(nivel, icone, titulo, sub, acao){ it.push({nivel:nivel, icone:icone, titulo:titulo, sub:sub||'', acao:acao||''}); };
+  // 1) Tropas no prazo de mudar de manga
+  (typeof tropasAtivas==='function' ? tropasAtivas() : []).forEach(function(t){
+    if(!t.mangaData || !t.mangaDias) return;
+    var dias=Math.floor((Date.now()-new Date(t.mangaData+'T00:00:00'))/86400000); var rest=t.mangaDias-dias;
+    if(rest<=0) add('red','🐂','Mudar a tropa '+t.nome+' de manga', (t.manga||'sem manga')+(rest<0?' · passou '+(-rest)+' dia(s) do prazo':' · o prazo acaba hoje'), "showSectionById('mapa')");
+    else if(rest<=3) add('yellow','🐂','Tropa '+t.nome+': mudar de manga em '+rest+' dia(s)', t.manga||'', "showSectionById('mapa')");
+  });
+  // 2) Suplemento acabando
+  (state.insumos||[]).forEach(function(i){
+    var c=consumoEfetivo(i); if(!(c>0)) return;
+    var r=sacosRestantes(i); var dias=Math.round(r/c*30.44);
+    var nomeI=String(i.nome||'Insumo').replace(/[:\s]+$/,'');
+    if(dias<=7) add('red','📦',nomeI+': acaba em '+(dias<=0?'menos de 1 dia':'~'+dias+' dia(s)'), 'restam ~'+fmtN(r,1)+' sacos · confira o estoque', "showSectionById('suplementacao')");
+    else if(dias<=20) add('yellow','📦',nomeI+': dá para ~'+dias+' dias', 'restam ~'+fmtN(r,1)+' sacos', "showSectionById('suplementacao')");
+  });
+  // 3) Vacinas
+  (stateNotas.vacinas||[]).forEach(function(v){
+    if(!dono && v.visib!=='todos') return; var d=diasAte(v.proxima); if(d===null) return;
+    if(d<0) add('red','💉','Vacina vencida: '+v.nome, 'era para '+fmtDataBR(v.proxima)+(v.lote?' · '+v.lote:''), "showSectionById('notas')");
+    else if(d<=15) add('yellow','💉','Vacina '+v.nome+(d===0?' hoje':' em '+d+' dia(s)'), fmtDataBR(v.proxima)+(v.lote?' · '+v.lote:''), "showSectionById('notas')");
+  });
+  // 4) Lembretes
+  (stateNotas.lembretes||[]).forEach(function(l){
+    if(l.done || (!dono && l.visib!=='todos')) return; var d=diasAte(l.data); if(d===null) return;
+    if(d<0) add('red','🔔',l.titulo, 'era para '+fmtDataBR(l.data), "showSectionById('notas')");
+    else if(d<=2) add('yellow','🔔',l.titulo, d===0?'hoje'+(l.hora?' às '+l.hora:''):'em '+d+' dia(s)', "showSectionById('notas')");
+  });
+  if(dono){
+    // 5) Terceiros: contrato vencendo e aluguel em aberto
+    state.lotes.forEach(function(l){
+      if(l.tipo!=='terceiro') return;
+      var cs=null; try { cs=getContratoStatus(l); } catch(e){}
+      if(cs && cs.diasRestantes<0) add('red','🤝','Contrato de '+l.nome+' vencido', 'há '+(-cs.diasRestantes)+' dia(s) · renovar ou dar baixa', "showSectionById('rebanho')");
+      else if(cs && cs.diasRestantes<=15) add('yellow','🤝','Contrato de '+l.nome+' vence em '+cs.diasRestantes+' dia(s)', 'Vence '+cs.dtFim.toLocaleDateString('pt-BR'), "showSectionById('rebanho')");
+      if(cs && cs.parcelas){ var h=new Date(); h.setHours(0,0,0,0); var atr=cs.parcelas.filter(function(p){ return !p.paga && p.data < h; });
+        if(atr.length) add('yellow','💰','Aluguel de '+l.nome+' em aberto', atr.length+' parcela(s) · desde '+atr[0].data.toLocaleDateString('pt-BR')+' · '+fmt(atr.reduce(function(a,p){return a+p.valor;},0)), "showSectionById('rebanho')"); }
+    });
+    // 6) Lotes no peso de venda / passando do prazo
+    state.lotes.forEach(function(l){
+      if(l.tipo==='terceiro'||l.tipo==='encerrado'||l.tipo==='vaca'||!(l.qtd>0)) return;
+      var ci=null; try { ci=cicloLote(l); } catch(e){}
+      if(!ci) return;
+      if(ci.pronto) add('blue','💵',l.nome+' está no peso de venda', l.qtd+' cab.', "showSectionById('rebanho')");
+      else if(ci.atrasado) add('yellow','⏳',l.nome+' passou do prazo de venda', 'há '+Math.ceil(ci.decorrido-ci.prazo)+' mês(es) · confira peso e ganho', "showSectionById('rebanho')");
+    });
+    // 7) Alertas personalizados disparados
+    (stateAlertas||[]).forEach(function(a){ var st=null; try { st=verificarStatusAlerta(a); } catch(e){} if(st && st.disparado) add('red','🔔',a.descricao, st.mensagem||'', "showSectionById('alertas')"); });
+    // 8) Pedidos do vaqueiro
+    buscarSolicitacoesPendentes();
+    if(_solicPendentes>0) add('yellow','🤠',_solicPendentes+' pedido(s) do vaqueiro esperando', 'aprovar ou rejeitar', "irParaSolicitacoes()");
+  }
+  var ordem={red:0,yellow:1,blue:2};
+  it.sort(function(a,b){ return ordem[a.nivel]-ordem[b.nivel]; });
+  return it;
+}
+var _atencaoTodas=false;
+function renderAtencao(){
+  var el=document.getElementById(perfil==='dono'?'atencao-card':'atencao-card-vaq'); if(!el) return;
+  var it=coletarPendencias();
+  var urgentes=it.filter(function(x){ return x.nivel!=='blue'; }).length;
+  var bd=document.getElementById('bn-badge-inicio'); if(bd){ bd.style.display=urgentes?'':'none'; bd.textContent=urgentes>9?'9+':urgentes; }
+  var h='<div class="atencao"><div class="atencao-h"><span class="t">Precisa de atenção</span><span style="font-size:.78rem;color:var(--clay)">'+new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})+'</span></div>';
+  if(!it.length) h+='<div class="at-ok">✅ Tudo em dia por aqui.</div>';
+  var lim=_atencaoTodas?it.length:5;
+  it.slice(0,lim).forEach(function(x){
+    h+='<button type="button" class="at-item" onclick="'+x.acao.replace(/"/g,'&quot;')+'"><span class="at-dot '+x.nivel+'"></span><span><div class="at-t">'+x.icone+' '+x.titulo+'</div>'+(x.sub?'<div class="at-s">'+x.sub+'</div>':'')+'</span><span class="at-seta">›</span></button>';
+  });
+  if(it.length>5) h+='<button type="button" class="at-mais" onclick="_atencaoTodas=!_atencaoTodas;renderAtencao()">'+(_atencaoTodas?'Mostrar menos':'Ver todos ('+it.length+')')+'</button>';
+  h+='</div>';
+  el.innerHTML=h;
+}
+function irParaSolicitacoes(){ showSectionById('rebanho'); setTimeout(function(){ var c=document.getElementById('card-solicitacoes'); if(c){ c.scrollIntoView({behavior:'smooth',block:'start'}); } },250); }
+
+// ===== BOTÃO "+": AÇÕES RÁPIDAS =====
+function fecharSheet(){ var s=document.getElementById('sheet-dyn'); if(s) s.parentNode.removeChild(s); document.body.style.overflow=''; }
+function abrirSheet(titulo, itens){
+  fecharSheet();
+  var bg=document.createElement('div'); bg.id='sheet-dyn'; bg.className='sheet-bg';
+  bg.addEventListener('click', function(e){ if(e.target===bg) fecharSheet(); });
+  var h='<div class="sheet" role="dialog" aria-label="'+titulo+'"><div class="sheet-alca"></div><div class="sheet-titulo">'+titulo+'</div>';
+  itens.forEach(function(x,i){ h+='<button type="button" class="sheet-item" data-i="'+i+'"><span class="si-ic">'+x.ic+'</span><span><div class="si-t">'+x.t+'</div>'+(x.s?'<div class="si-s">'+x.s+'</div>':'')+'</span>'+(x.dir?'<span class="si-dir">'+x.dir+'</span>':'')+'</button>'; });
+  if(!itens.length) h+='<div style="color:var(--clay);font-size:.88rem;padding:.6rem 0">Nada para escolher ainda.</div>';
+  h+='</div>';
+  bg.innerHTML=h; document.body.appendChild(bg); document.body.style.overflow='hidden';
+  bg.querySelectorAll('.sheet-item').forEach(function(b){ b.addEventListener('click', function(){ var x=itens[parseInt(b.getAttribute('data-i'))]; fecharSheet(); setTimeout(function(){ x.fn(); }, 60); }); });
+}
+function escolherLote(titulo, cb, filtro){
+  var ls=state.lotes.filter(function(l){ return l.tipo!=='encerrado' && (!filtro || filtro(l)); });
+  abrirSheet(titulo, ls.map(function(l){ return {ic:l.tipo==='terceiro'?'🤝':'🐄', t:l.nome, s:(_tipoNomeLote[l.tipo]||l.tipo)+(l.manga?' · '+l.manga:''), dir:(l.qtd||0)+' cab.', fn:function(){ cb(l.id); }}; }));
+}
+function escolherInsumo(titulo, cb){
+  abrirSheet(titulo, (state.insumos||[]).map(function(i){ return {ic:'📦', t:i.nome, s:'restam ~'+fmtN(sacosRestantes(i),1)+' sacos', fn:function(){ cb(i.id); }}; }));
+}
+function escolherCusto(titulo, cb){
+  abrirSheet(titulo, (state.custos||[]).map(function(c){ return {ic:'💸', t:c.desc||c.nome||'Custo', s:(c.cat||'')+(c.valor?' · '+fmt(c.valor):''), fn:function(){ cb(c.id); }}; }));
+}
+function escolherTropa(titulo, cb){
+  abrirSheet(titulo, tropasAtivas().map(function(t){ return {ic:'🐂', t:t.nome, s:'em '+(t.manga||'sem manga'), dir:tropaQtd(t)+' cab.', fn:function(){ cb(t.id); }}; }));
+}
+function irParaForm(secao, formId){
+  showSectionById(secao);
+  setTimeout(function(){ openCollapse(formId); var el=document.getElementById(formId); if(el){ var y=el.getBoundingClientRect().top+window.scrollY-130; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } }, 120);
+}
+function irParaNovaNota(){ showSectionById('notas'); setTimeout(function(){ openCollapse('body-todo'); var i=document.getElementById('todo-input'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } }, 200); }
+function abrirAcoesRapidas(){
+  var itens;
+  if(perfil==='dono'){
+    itens=[
+      {ic:'🍼', t:'Nascimento ou entrada no lote', s:'bezerro novo, compra, veio de outro lote', fn:function(){ escolherLote('Entrada em qual lote?', abrirEntradaLote); }},
+      {ic:'⚖️', t:'Pesagem', s:'pesar um lote ou uma tropa', fn:function(){ irParaForm('rebanho','form-pesagem'); }},
+      {ic:'🐂', t:'Mudar tropa de manga', s:'levar o gado para outro pasto', fn:function(){ escolherTropa('Qual tropa vai mudar?', abrirModalTropaManga); }},
+      {ic:'💵', t:'Venda', s:'vender cabeças de um lote', fn:function(){ irParaForm('rebanho','form-venda'); }},
+      {ic:'📉', t:'Baixa', s:'morte, roubo, fim de contrato', fn:function(){ escolherLote('Baixa em qual lote?', abrirModalBaixa); }},
+      {ic:'💸', t:'Pagamento', s:'pagar um custo (sanidade, mão de obra…)', fn:function(){ escolherCusto('Pagamento de qual custo?', abrirModalPagamento); }},
+      {ic:'📦', t:'Conferir estoque', s:'contar os sacos que sobraram', fn:function(){ escolherInsumo('Contar qual produto?', function(id){ showSectionById('suplementacao'); setTimeout(function(){ abrirContagemInsumo(id); },150); }); }},
+      {ic:'💉', t:'Evento num animal', s:'vacina, remédio, parto — pelo brinco', fn:abrirModalRapido},
+      {ic:'📝', t:'Nota ou tarefa', s:'anotar algo para não esquecer', fn:irParaNovaNota}
+    ];
+  } else {
+    itens=[
+      {ic:'💉', t:'Evento num animal', s:'vacina, remédio, parto — pelo brinco', fn:abrirModalRapido},
+      {ic:'🐂', t:'Pedir mudança de manga', s:'o dono aprova', fn:function(){ escolherLote('Qual lote?', solicitarMudancaVaqueiro); }},
+      {ic:'📝', t:'Nota ou tarefa', s:'anotar algo para o dono', fn:irParaNovaNota}
+    ];
+  }
+  abrirSheet('Registrar', itens);
 }
 
 // ===== ENTRADAS E HISTÓRICO DO LOTE =====
@@ -4168,6 +4427,7 @@ function loadNotas(){
     });
     if(juntou) saveNotas();
     renderNotas();
+    try { renderAtencao(); } catch(e){}
   });
 }
 
@@ -4530,6 +4790,7 @@ function _executarLoginBiometria(credData){
 
 // ===== DASHBOARD VAQUEIRO =====
 function renderDashboardVaqueiro(){
+  try { renderAtencao(); } catch(e){ console.warn('atencao', e); }
   try { renderSuplEpoca(); } catch(e){ console.warn('supl epoca', e); }
   var totalCabecas = state.lotes.reduce(function(a,l){ return a+l.qtd; }, 0);
   var porTipo = {};
@@ -6203,6 +6464,7 @@ function loadAlertas(){
     var juntou = false;
     antes.forEach(function(it){ if(it && !stateAlertas.some(function(x){ return x.id===it.id; })){ stateAlertas.push(it); juntou = true; } });
     if(juntou) saveAlertas();
+    try { renderAtencao(); } catch(e){}
     renderAlertas();
     popularSelectsAlertas();
   });
