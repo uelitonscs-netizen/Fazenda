@@ -351,6 +351,17 @@ main{padding-bottom:1rem!important;}
 .at-seta{margin-left:auto;color:var(--clay);padding-left:.4rem;}
 .at-ok{display:flex;gap:.6rem;align-items:center;color:var(--green-mid);font-weight:700;font-size:.92rem;padding:.3rem 0;}
 .at-mais{background:none;border:none;color:var(--green);font-weight:700;font-size:.85rem;padding:.5rem 0 0;cursor:pointer;}
+/* ===== FASE 3: Financeiro ===== */
+#dashboard .kpi-fin{display:none!important;} /* os números de dinheiro ficam em Financeiro › Resumo */
+.fin-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem;}
+.fin-kpis > div{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;min-width:0;}
+.fin-kpis b{display:block;font-size:1.15rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fin-kpis span{font-size:.74rem;color:var(--clay);font-weight:600;}
+.fin-kpis small{display:block;font-size:.7rem;color:var(--clay);margin-top:.15rem;line-height:1.3;}
+.fin-kpis .pos b{color:var(--green-mid);} .fin-kpis .neg b{color:var(--red);}
+.fin-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.9rem;}
+.fin-acoes button{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.7rem .3rem;cursor:pointer;font-family:var(--font-ui);color:var(--text);font-size:.8rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:.25rem;}
+.fin-acoes button .i{font-size:1.3rem;}
 /* ===== FASE 2: Rebanho ===== */
 .bloco-oculto{display:none!important;}
 #rebanho[data-modo]:not([data-modo="lista"]) #card-solicitacoes{display:none!important;}
@@ -482,11 +493,12 @@ main{padding-bottom:1rem!important;}
           <div class="card-title">📦 Estoque de Suplementação</div>
           <div id="estoque-resumo"></div>
         </div>
-        <div class="card">
+        <div class="card" id="card-custos-mes">
           <div class="card-title">💸 Custos do Mês Atual</div>
           <div id="custos-resumo"></div>
         </div>
       </div>
+      <div id="dash-ancora-fin"></div>
       <div class="card" id="card-custo-arroba"><div class="card-title">⚖️ Custo da arroba</div><div id="custo-arroba"></div></div>
       <div class="card" id="card-resumo-fin">
         <div class="card-title" style="justify-content:space-between">
@@ -774,6 +786,17 @@ main{padding-bottom:1rem!important;}
       <div class="card" id="card-sanidade-real"><div class="card-title">💉 Sanidade real (pelos pagamentos)</div><div id="sanidade-real"></div></div>
       <div class="card"><div class="card-title">🗂️ Custos Cadastrados</div><div style="font-size:.74rem;color:var(--clay);margin:-.3rem 0 .8rem">Base do custo mensal e da projeção. Toque em 💵 para registrar um pagamento feito.</div><div id="tabela-custos"></div></div>
       <div class="card"><div class="card-title">🧾 Pagamentos Realizados</div><div id="tabela-pagamentos"></div></div>
+    </div>
+
+    <!-- FINANCEIRO > RESUMO (só no visual novo; os cartões vêm do Início) -->
+    <div id="financeiro" class="section">
+      <div id="fin-kpis"></div>
+      <div class="fin-acoes">
+        <button type="button" onclick="irParaForm('custos','form-custo')"><span class="i">💸</span>Registrar custo</button>
+        <button type="button" onclick="irParaModoRebanho('vendas')"><span class="i">💵</span>Vendas e ganhos</button>
+        <button type="button" onclick="abrirModalRelatorio()"><span class="i">📄</span>Relatório</button>
+      </div>
+      <div id="fin-slot"></div>
     </div>
 
     <!-- PROJEÇÃO (dono only) -->
@@ -1236,7 +1259,7 @@ main{padding-bottom:1rem!important;}
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06d</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06e</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2557,7 +2580,7 @@ var NAV_GRUPOS_DONO = [
   {id:'inicio', label:'Início', secoes:['dashboard']},
   {id:'rebanho', label:'Rebanho', secoes:['rebanho','mapa','animais']},
   {id:'estoque', label:'Estoque', secoes:['suplementacao']},
-  {id:'financeiro', label:'Financeiro', secoes:['custos','projecao','simulador']},
+  {id:'financeiro', label:'Financeiro', secoes:['financeiro','custos','projecao','simulador']},
   {id:'mais', label:'Mais', secoes:['notas','alertas','config']}
 ];
 var NAV_GRUPOS_VAQUEIRO = [
@@ -2566,7 +2589,7 @@ var NAV_GRUPOS_VAQUEIRO = [
   {id:'estoque', label:'Estoque', secoes:['suplementacao']},
   {id:'notas', label:'Notas', secoes:['notas']}
 ];
-var SUB_ROTULOS = { rebanho:'Lotes', mapa:'Tropas e mapa', animais:'Animais', custos:'Custos', projecao:'Projeção', simulador:'Simulador', notas:'Notas', alertas:'Alertas', config:'Ajustes', suplementacao:'Estoque', dashboard:'Início', 'dashboard-vaqueiro':'Início' };
+var SUB_ROTULOS = { financeiro:'Resumo', rebanho:'Lotes', mapa:'Tropas e mapa', animais:'Animais', custos:'Custos', projecao:'Projeção', simulador:'Simulador', notas:'Notas', alertas:'Alertas', config:'Ajustes', suplementacao:'Estoque', dashboard:'Início', 'dashboard-vaqueiro':'Início' };
 var _ultimaSecaoGrupo = {};
 // ===== VISUAL NOVO x CLÁSSICO (escolha guardada só neste celular) =====
 function visualClassico(){ try { return localStorage.getItem('fazenda_visual')==='classico'; } catch(e){ return false; } }
@@ -2579,6 +2602,39 @@ function aplicarVisual(){
   var lk=document.getElementById('link-visual'); if(lk) lk.textContent = cl ? '✨ Usar visual novo' : 'Usar visual clássico';
   ['atencao-card','atencao-card-vaq'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = cl ? 'none' : ''; });
   if(cl){ var sub=document.getElementById('sub-nav'); if(sub){ sub.style.display='none'; sub.innerHTML=''; } }
+  moverCartoesFinanceiro(!cl);
+}
+// Fase 3: no visual novo, Custos do mês, Resumo Financeiro e Custo da arroba ficam em Financeiro › Resumo.
+// São os mesmos elementos (mesmos ids), só mudam de lugar — no clássico voltam para o Início.
+function moverCartoesFinanceiro(paraFinanceiro){
+  var slot=document.getElementById('fin-slot'), anc=document.getElementById('dash-ancora-fin');
+  var cm=document.getElementById('card-custos-mes'), ca=document.getElementById('card-custo-arroba'), rf=document.getElementById('card-resumo-fin');
+  if(!slot||!anc||!cm||!ca||!rf) return;
+  if(paraFinanceiro){
+    if(cm.parentNode===slot) return;
+    if(!window.__casaCustosMes) window.__casaCustosMes=cm.parentNode;
+    slot.appendChild(cm); slot.appendChild(rf); slot.appendChild(ca);
+  } else {
+    if(cm.parentNode!==slot) return;
+    if(window.__casaCustosMes) window.__casaCustosMes.appendChild(cm);
+    anc.parentNode.insertBefore(ca, anc.nextSibling); ca.parentNode.insertBefore(rf, ca.nextSibling);
+  }
+}
+function renderFinanceiroResumo(){
+  var el=document.getElementById('fin-kpis'); if(!el) return;
+  try { renderDashboard(); } catch(e){ console.warn('fin dash', e); }
+  var mes=custoMensalTotal();
+  var invest=state.lotes.filter(function(l){ return l.tipo!=='encerrado'; }).reduce(function(a,l){return a+((l.qtd||0)*(l.pesoEntrada||0)*(l.precoCompra||0));},0);
+  var vr=vendasRealizadas(); var lucroV=(state.vendas||[]).reduce(function(a,v){ return a+(v.lucro||0); },0);
+  var alug=state.lotes.reduce(function(a,l){return a+(l.tipo==='terceiro'?(l.aluguel||0):0);},0);
+  var h='<div class="fin-kpis">';
+  h+='<div class="neg"><span>Custo por mês</span><b>'+fmt(mes)+'</b><small>custos fixos + suplementação</small></div>';
+  h+='<div><span>Investido no rebanho</span><b>'+fmt(invest)+'</b><small>compra dos lotes atuais</small></div>';
+  h+='<div class="pos"><span>Vendas recebidas</span><b>'+fmt(vr.receita)+'</b><small>'+vr.qtd+' cab. vendidas'+(lucroV?' · lucro '+fmt(lucroV):'')+'</small></div>';
+  if(alug>0) h+='<div class="pos"><span>Aluguel de pasto</span><b>'+fmt(alug)+'</b><small>por mês (terceiros)</small></div>';
+  else h+='<div><span>Estoque guardado</span><b>'+fmt(estoqueRestanteValor())+'</b><small>suplemento que ainda resta</small></div>';
+  h+='</div>';
+  el.innerHTML=h;
 }
 function alternarVisual(){
   var cl=!visualClassico();
@@ -2661,6 +2717,7 @@ function showSectionById(id){
   else if(id==='mapa'){ renderMapa(); }
   else if(id==='config'){ initConfigTab(); }
   else if(id==='projecao') calcularProjecao();
+  else if(id==='financeiro') renderFinanceiroResumo();
   else if(id==='simulador') abrirSimulador();
   else if(id==='notas'){
     loadNotas();
@@ -2716,9 +2773,9 @@ function renderDashboard(){
 
   var kpiHtml='<div class="kpi green"><div class="kpi-label">Total de Cabeças</div><div class="kpi-value">'+totalCabecas+'</div><div class="kpi-sub">'+kpiSub+'</div></div>';
   if(perfil==='dono'){
-    kpiHtml+='<div class="kpi sky"><div class="kpi-label">Investimento Rebanho</div><div class="kpi-value small">'+fmt(custoTotal)+'</div><div class="kpi-sub">Preço de compra total</div></div>';
+    kpiHtml+='<div class="kpi sky kpi-fin"><div class="kpi-label">Investimento Rebanho</div><div class="kpi-value small">'+fmt(custoTotal)+'</div><div class="kpi-sub">Preço de compra total</div></div>';
     kpiHtml+='<div class="kpi"><div class="kpi-label">Estoque Suplementação</div><div class="kpi-value small">'+fmt(estoqueTotal)+'</div><div class="kpi-sub">'+state.insumos.length+' produtos</div></div>';
-    kpiHtml+='<div class="kpi red"><div class="kpi-label">Custo Mensal</div><div class="kpi-value small">'+fmt(custoMes)+'</div><div class="kpi-sub">Operacional + supl.</div></div>';
+    kpiHtml+='<div class="kpi red kpi-fin"><div class="kpi-label">Custo Mensal</div><div class="kpi-value small">'+fmt(custoMes)+'</div><div class="kpi-sub">Operacional + supl.</div></div>';
   } else {
     kpiHtml+='<div class="kpi"><div class="kpi-label">Animais Cadastrados</div><div class="kpi-value">'+state.animais.length+'</div><div class="kpi-sub">ativos no sistema</div></div>';
     kpiHtml+='<div class="kpi sky"><div class="kpi-label">Gestantes</div><div class="kpi-value">'+state.animais.filter(function(a){return a.status==='gestante';}).length+'</div><div class="kpi-sub">com parto previsto</div></div>';
@@ -2726,7 +2783,7 @@ function renderDashboard(){
   // Aluguel KPI for terceiro lotes
   var totalAluguel=state.lotes.reduce(function(a,l){return a+(l.tipo==='terceiro'?(l.aluguel||0):0);},0);
   if(totalAluguel>0){
-    kpiHtml+='<div class="kpi sky" style="grid-column:1/-1"><div class="kpi-label">💰 Receita Aluguel/mês</div><div class="kpi-value">'+fmt(totalAluguel)+'</div><div class="kpi-sub">Mangas arrendadas</div></div>';
+    kpiHtml+='<div class="kpi sky kpi-fin" style="grid-column:1/-1"><div class="kpi-label">💰 Receita Aluguel/mês</div><div class="kpi-value">'+fmt(totalAluguel)+'</div><div class="kpi-sub">Mangas arrendadas</div></div>';
   }
   document.getElementById('kpi-grid').innerHTML=kpiHtml;
 
@@ -3279,6 +3336,7 @@ function renderAll(){
   else if(id==='suplementacao') renderSuplementacao();
   else if(id==='custos') renderCustos();
   else if(id==='projecao') calcularProjecao();
+  else if(id==='financeiro') renderFinanceiroResumo();
   else if(id==='simulador') abrirSimulador();
   else if(id==='animais') renderAnimais();
   // Mantém o Dashboard sempre atualizado em segundo plano, mesmo fora dele,
