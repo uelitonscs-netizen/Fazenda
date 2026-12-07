@@ -351,6 +351,25 @@ main{padding-bottom:1rem!important;}
 .at-seta{margin-left:auto;color:var(--clay);padding-left:.4rem;}
 .at-ok{display:flex;gap:.6rem;align-items:center;color:var(--green-mid);font-weight:700;font-size:.92rem;padding:.3rem 0;}
 .at-mais{background:none;border:none;color:var(--green);font-weight:700;font-size:.85rem;padding:.5rem 0 0;cursor:pointer;}
+/* ===== FASE 4: Vaqueiro + Mais ===== */
+#vaq-kpi, #vaq-grupos-rebanho{display:none!important;}
+#dashboard-vaqueiro.active{display:flex;flex-direction:column;}
+#dashboard-vaqueiro.active > *{order:9;}
+#atencao-card-vaq{order:1!important;} #vaq-resumo-novo{order:2!important;} #card-vaq-lotes{order:3!important;} #card-vaq-supl{order:4!important;} #card-vaq-estoque{order:5!important;}
+#card-vaq-lotes .card-title{font-size:1rem;}
+#vaq-lotes .btn-mover-tropa{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important;padding:.5rem .8rem!important;font-size:.8rem!important;border-radius:10px!important;}
+#vaq-lotes .btn-solicitar-lote{background:transparent!important;padding:.5rem .6rem!important;font-size:.8rem!important;border-radius:10px!important;}
+#config.active{display:flex;flex-direction:column;}
+#config.active > *{order:9;}
+#cfg-g-visual{order:1!important;} #cfg-g-aparencia{order:2!important;}
+#cfg-g-supl .config-group-title{cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.cfg-supl-seta{font-size:.7rem;color:var(--clay);transition:transform .2s;}
+#cfg-g-supl.aberto .cfg-supl-seta{transform:rotate(180deg);}
+#cfg-supl-body{display:none;}
+#cfg-g-supl.aberto #cfg-supl-body{display:block;}
+.cfg-supl-resumo{padding:.2rem 1.1rem .9rem;font-size:.8rem;color:var(--clay);cursor:pointer;}
+#cfg-g-supl.aberto .cfg-supl-resumo{display:none;}
+body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;}
 /* ===== FASE 3: Financeiro ===== */
 #dashboard .kpi-fin{display:none!important;} /* os números de dinheiro ficam em Financeiro › Resumo */
 .fin-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem;}
@@ -843,19 +862,20 @@ main{padding-bottom:1rem!important;}
     <!-- DASHBOARD VAQUEIRO -->
     <div id="dashboard-vaqueiro" class="section">
       <div id="atencao-card-vaq"></div>
-      <div class="kpi-grid">
+      <div id="vaq-resumo-novo"></div>
+      <div class="kpi-grid" id="vaq-kpi">
         <div class="kpi green" style="grid-column:1/-1">
           <div class="kpi-label">Total de Cabeças</div>
           <div class="kpi-value" id="vaq-total-cabecas">—</div>
         </div>
       </div>
-      <div class="card"><div class="card-title">🧂 Suplementação da época</div><div id="vaq-supl-epoca"></div></div>
+      <div class="card" id="card-vaq-supl"><div class="card-title">🧂 Suplementação da época</div><div id="vaq-supl-epoca"></div></div>
       <div id="vaq-grupos-rebanho"></div>
-      <div class="card">
+      <div class="card" id="card-vaq-lotes">
         <div class="card-title">🌿 Lotes e Mangas</div>
         <div id="vaq-lotes"></div>
       </div>
-      <div class="card">
+      <div class="card" id="card-vaq-estoque">
         <div class="card-title">📦 Estoque de Suplementação</div>
         <div id="vaq-estoque"></div>
       </div>
@@ -1108,7 +1128,7 @@ main{padding-bottom:1rem!important;}
     <!-- CONFIG -->
     <div id="config" class="section">
 
-      <div class="config-group">
+      <div class="config-group" id="cfg-g-visual">
         <div class="config-group-title">🎨 Visual do app</div>
         <div class="config-item" onclick="alternarVisual()">
           <div class="config-item-left">
@@ -1155,9 +1175,10 @@ main{padding-bottom:1rem!important;}
         </div>
       </div>
 
-      <div class="config-group">
-        <div class="config-group-title">🧂 Suplementação por época</div>
-        <div style="padding:.6rem 1.1rem 1rem">
+      <div class="config-group" id="cfg-g-supl">
+        <div class="config-group-title" onclick="toggleCfgSupl()">🧂 Suplementação por época <span class="cfg-supl-seta">▼</span></div>
+        <div class="cfg-supl-resumo" id="cfg-supl-resumo" onclick="toggleCfgSupl()"></div>
+        <div style="padding:.6rem 1.1rem 1rem" id="cfg-supl-body">
           <div style="font-size:.76rem;color:var(--clay);margin-bottom:.6rem;line-height:1.5">Calendário de Ataléia como padrão. O app avisa quando trocar o sal mineral pelo proteinado e quando voltar.</div>
           <div class="form-grid">
             <div class="field"><label>Seca começa em</label><select id="se-seca" onchange="salvarSuplEpoca()"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div>
@@ -1205,7 +1226,7 @@ main{padding-bottom:1rem!important;}
         </div>
       </div>
 
-      <div class="config-group">
+      <div class="config-group" id="cfg-g-aparencia">
         <div class="config-group-title">🎨 Aparência</div>
         <div class="config-item" id="cfg-tema">
           <div class="config-item-left">
@@ -1259,7 +1280,7 @@ main{padding-bottom:1rem!important;}
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-06e</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-07a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2620,6 +2641,14 @@ function moverCartoesFinanceiro(paraFinanceiro){
     anc.parentNode.insertBefore(ca, anc.nextSibling); ca.parentNode.insertBefore(rf, ca.nextSibling);
   }
 }
+function toggleCfgSupl(){ var g=document.getElementById('cfg-g-supl'); if(g) g.classList.toggle('aberto'); }
+function resumoCfgSupl(){
+  var el=document.getElementById('cfg-supl-resumo'); if(!el) return;
+  var mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var se=document.getElementById('se-seca'), sc=document.getElementById('se-chuva'), sd=document.getElementById('se-dose');
+  var a=se&&se.value?mes[parseInt(se.value)-1]:'—', b=sc&&sc.value?mes[parseInt(sc.value)-1]:'—';
+  el.innerHTML='Seca a partir de <strong>'+a+'</strong> · chuvas voltam em <strong>'+b+'</strong>'+(sd&&sd.value?' · dose '+sd.value+' g/kg':'')+' — <span style="color:var(--green);font-weight:700">ajustar</span>';
+}
 function renderFinanceiroResumo(){
   var el=document.getElementById('fin-kpis'); if(!el) return;
   try { renderDashboard(); } catch(e){ console.warn('fin dash', e); }
@@ -2715,7 +2744,7 @@ function showSectionById(id){
     setTimeout(function(){ popularSelectsAlertas(); }, 200);
   }
   else if(id==='mapa'){ renderMapa(); }
-  else if(id==='config'){ initConfigTab(); }
+  else if(id==='config'){ initConfigTab(); try{ resumoCfgSupl(); }catch(e){} }
   else if(id==='projecao') calcularProjecao();
   else if(id==='financeiro') renderFinanceiroResumo();
   else if(id==='simulador') abrirSimulador();
@@ -5133,6 +5162,15 @@ function renderDashboardVaqueiro(){
 
   var el = document.getElementById('vaq-total-cabecas');
   if(el) el.textContent = totalCabecas;
+  var rn = document.getElementById('vaq-resumo-novo');
+  if(rn){
+    if(visualClassico()) rn.innerHTML='';
+    else {
+      var tm=state.lotes.filter(function(l){ return l.tipo!=='terceiro'&&l.tipo!=='encerrado'; }).reduce(function(a,l){ return a+(l.qtd||0); },0);
+      var tt=state.lotes.filter(function(l){ return l.tipo==='terceiro'; }).reduce(function(a,l){ return a+(l.qtd||0); },0);
+      rn.innerHTML='<div class="rb-resumo"><div><b>'+(tm+tt)+'</b><span>cabeças</span></div><div><b>'+tm+'</b><span>da fazenda</span></div><div><b>'+tt+'</b><span>de terceiros</span></div></div>';
+    }
+  }
 
   // Render two groups
   var gruposEl = document.getElementById('vaq-grupos-rebanho');
@@ -5173,11 +5211,12 @@ function renderDashboardVaqueiro(){
       for(var ti=0; ti<tsV.length; ti++){ var t=tsV[ti];
         var mangaBadge=mangaStatusTropa(t); var qV=tropaQtd(t);
         var lotesTxt=(t.parcelas||[]).filter(function(p){return p.qtd>0;}).map(function(p){ return p.qtd+' do '+loteNome(p.loteId); }).join(' + ');
+        if(!visualClassico()){ var pv=(t.parcelas||[]).filter(function(p){return p.qtd>0;}); if(pv.length===1 && loteNome(pv[0].loteId)===t.nome) lotesTxt=''; }
         var lidPrincipal=(t.parcelas&&t.parcelas.length)?t.parcelas[0].loteId:'';
         lhtml+='<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.6rem">';
         lhtml+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem">';
         lhtml+='<div><strong style="font-size:.88rem;color:var(--text)">🐂 '+t.nome+'</strong>';
-        lhtml+='<div style="font-size:.75rem;color:var(--clay);margin-top:.2rem">'+qV+' cabeças · '+lotesTxt+'</div></div>';
+        lhtml+='<div style="font-size:.75rem;color:var(--clay);margin-top:.2rem">'+qV+' cabeças'+(lotesTxt?' · '+lotesTxt:'')+'</div></div>';
         lhtml+='<div style="display:flex;gap:.35rem">';
         lhtml+='<button class="btn-mover-tropa" data-tid="'+t.id+'" style="padding:.35rem .7rem;background:var(--green-light);border:1.5px solid var(--green-mid);border-radius:8px;color:var(--green);font-size:.75rem;font-weight:600;cursor:pointer">🌿 Mover</button>';
         lhtml+='<button class="btn-solicitar-lote" data-lid="'+lidPrincipal+'" style="padding:.35rem .7rem;background:var(--gold-light);border:1.5px solid var(--gold-mid);border-radius:8px;color:var(--gold);font-size:.75rem;font-weight:600;cursor:pointer">📝 Solicitar</button>';
@@ -7932,6 +7971,7 @@ function rejeitarSolicitacao(solId){
     }
     return r;
   };
+  ['salvarSuplEpoca','restaurarSuplEpocaPadrao'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this,arguments); try{ resumoCfgSupl(); }catch(e){} return r; }; });
   var _ed=editarLote;
   editarLote=function(id){ var r=_ed.apply(this,arguments); if(!visualClassico()){ _voltarFormPara=id; modoRebanho='form'; aplicarModoRebanho(); window.scrollTo(0,0); } return r; };
 })();
