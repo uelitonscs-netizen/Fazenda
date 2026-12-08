@@ -351,6 +351,22 @@ main{padding-bottom:1rem!important;}
 .at-seta{margin-left:auto;color:var(--clay);padding-left:.4rem;}
 .at-ok{display:flex;gap:.6rem;align-items:center;color:var(--green-mid);font-weight:700;font-size:.92rem;padding:.3rem 0;}
 .at-mais{background:none;border:none;color:var(--green);font-weight:700;font-size:.85rem;padding:.5rem 0 0;cursor:pointer;}
+/* ===== MAPA: mover tocando na manga ===== */
+#mapa-desenho svg text, #mapa-desenho svg image{pointer-events:none;}
+.mapa-dica{font-size:.8rem;color:var(--clay);margin:.2rem 0 .1rem;}
+#mapa-desenho svg polygon.mapa-alvo{stroke:var(--green);stroke-width:3;stroke-dasharray:6,4;animation:mapaPisca 1.2s ease-in-out infinite;}
+#mapa-desenho svg polygon.mapa-origem{stroke:var(--gold-mid);stroke-width:4;opacity:.55;}
+@keyframes mapaPisca{50%{stroke-opacity:.35;}}
+.mapa-movendo{position:fixed;left:.6rem;right:.6rem;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:160;background:var(--green);color:#fff;border-radius:14px;padding:.7rem .8rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.85rem;max-width:620px;margin:0 auto;}
+.mapa-movendo b{font-weight:800;}
+.mapa-movendo button{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:.45rem .7rem;font-weight:700;font-size:.8rem;cursor:pointer;flex-shrink:0;}
+.mm-tropa{border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem;}
+.mm-tropa .mm-info{flex:1;min-width:0;font-size:.82rem;color:var(--clay);}
+.mm-tropa .mm-info strong{display:block;color:var(--text);font-size:.95rem;}
+.mm-tropa button{flex-shrink:0;background:var(--green);color:#fff;border:none;border-radius:10px;padding:.55rem .8rem;font-weight:700;font-size:.82rem;cursor:pointer;}
+.mm-tropa button.sec{background:transparent;color:var(--green);border:1.5px solid var(--green-mid);}
+.mm-vazio{font-size:.84rem;color:var(--clay);margin-bottom:.6rem;}
+body.ui-classico .mapa-dica, body.ui-classico .mapa-movendo{display:none!important;}
 /* ===== FASE 4: Vaqueiro + Mais ===== */
 #vaq-kpi, #vaq-grupos-rebanho{display:none!important;}
 #dashboard-vaqueiro.active{display:flex;flex-direction:column;}
@@ -1100,6 +1116,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
       <div id="mapa-resumo-tropas"></div>
       <div id="mapa-aviso-mae" class="card" style="display:none;padding:.7rem .9rem;font-size:.8rem;color:var(--clay)">🗺️ O desenho do mapa é da <strong style="color:var(--text)">Minha Fazenda</strong>. Aqui na Fazenda da Mãe as tropas aparecem na lista abaixo, com as mangas dela (⚙️ Config → Mangas).</div>
       <div id="mapa-desenho">
+      <div id="mapa-dica" class="mapa-dica">👆 Toque numa manga para ver ou <strong>mover a tropa</strong>.</div>
       <div class="mapa-block-label">🌿 Área A — 14 alqueires</div>
       <div class="card" style="padding:.75rem;overflow:hidden">
         <svg id="mapa-bloco-a" viewBox="0 0 340 300" width="100%" height="auto"></svg>
@@ -1280,7 +1297,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-07a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-08a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -1431,6 +1448,13 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
     <div class="modal-footer"><button class="btn outline sm" onclick="fecharModalTropaMover()">Cancelar</button><button class="btn sm" onclick="confirmarTropaMover()">🔀 Confirmar</button></div>
   </div>
 </div>
+<div class="modal-overlay" id="modal-mapa-manga" onclick="if(event.target===this) fecharMapaManga()">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header"><div class="modal-title" id="mm-titulo">🌿 Manga</div><button class="modal-close" onclick="fecharMapaManga()">✕</button></div>
+    <div class="modal-body" id="mm-corpo"></div>
+  </div>
+</div>
+<div id="mapa-movendo" class="mapa-movendo" style="display:none"></div>
 <div class="modal-overlay" id="modal-tropa-manga">
   <div class="modal" style="max-width:420px">
     <div class="modal-header"><div class="modal-title">🌿 Mudar de manga</div><button class="modal-close" onclick="fecharModalTropaManga()">✕</button></div>
@@ -2752,6 +2776,7 @@ function showSectionById(id){
     loadNotas();
     setTimeout(function(){ initChips(); renderCalendario(); }, 50);
   }
+  if(id!=='mapa' && typeof mapaMovendoId!=='undefined' && mapaMovendoId) mapaCancelarMover();
 }
 
 // PERFIL UI — esconde elementos do vaqueiro
@@ -7259,6 +7284,10 @@ function renderSVGBloco(svgId, mangas, viewH){
   mangas.forEach(function(m){
     var status = getMangaStatus(m.id);
     var vencida = status.lotes.some(function(l){ if(!l.mangaData||!l.mangaDias) return false; var dr=l.mangaDias-Math.floor((Date.now()-new Date(l.mangaData+'T00:00:00'))/86400000); return dr<0; });
+    if(!visualClassico()){
+      var clsMv=''; if(mapaMovendoId){ var tmv=state.tropas.find(function(x){return x.id===mapaMovendoId;}); clsMv=(tmv&&getMangaId(tmv.manga||'')===m.id)?' mapa-origem':' mapa-alvo'; }
+      html += '<polygon points="'+m.points+'" class="'+(vencida?'svg-manga-vencida':status.classe)+clsMv+'" data-manga="'+m.id+'" onclick="mapaTocarManga(\''+m.id+'\')" style="cursor:pointer"/>';
+    } else
     html += '<polygon points="'+m.points+'" class="'+(vencida?'svg-manga-vencida':status.classe)+'"'+(status.lotes.length?' onclick="irParaTropa('+status.lotes[0].tropaId+')" style="cursor:pointer"':'')+'/>';
 
         // Watermark for own lotes
@@ -7316,6 +7345,8 @@ function renderMapa(){
   var ehMae = fazendaAtiva === 'mae';
   var dz=document.getElementById('mapa-desenho'); if(dz) dz.style.display = ehMae ? 'none' : '';
   var av=document.getElementById('mapa-aviso-mae'); if(av) av.style.display = ehMae ? '' : 'none';
+  var dica=document.getElementById('mapa-dica'); if(dica) dica.style.display = visualClassico() ? 'none' : '';
+  if(visualClassico() && mapaMovendoId) mapaCancelarMover();
   var todasMangas, ocupadas, foraMapa;
   if(ehMae){
     // Fazenda da Mãe: sem desenho — conta pelas mangas dela
@@ -7334,6 +7365,52 @@ function renderMapa(){
     renderSVGBloco('mapa-bloco-c', MAPA_CONFIG.c, 290);
   }
   var el=document.getElementById('tabela-tropas-mapa'); if(el){ var tmp=document.getElementById('tabela-tropas'); renderTropasEm(el); }
+}
+// ===== MAPA: mover a tropa tocando na manga (só visual novo) =====
+// Tocar na manga mostra as tropas dela; "Mover" entra no modo de escolher o destino;
+// tocar na manga de destino abre a mesma janela "Mudar de manga" de sempre, já com o destino escolhido.
+var mapaMovendoId=null;
+function mapaInfoManga(mid){ var todas=[].concat(MAPA_CONFIG.a,MAPA_CONFIG.b,MAPA_CONFIG.c); return todas.find(function(m){ return m.id===mid; })||null; }
+function mapaNomeManga(mid){ var n=MANGAS_NOMES.find(function(x){ return getMangaId(x)===mid; }); if(n) return n; var m=mapaInfoManga(mid); return m?m.nome:''; }
+function mapaDiasTxt(t){ if(!t.mangaData||!t.mangaDias) return ''; var dr=t.mangaDias-Math.floor((Date.now()-new Date(t.mangaData+'T00:00:00'))/86400000); return dr<0?' · <span style="color:var(--red);font-weight:700">passou '+(-dr)+' dia(s)</span>':(dr===0?' · <span style="color:var(--red);font-weight:700">sair hoje</span>':' · faltam '+dr+' dia(s)'); }
+function mapaTocarManga(mid){
+  if(mapaMovendoId){ mapaEscolherDestino(mid); return; }
+  var m=mapaInfoManga(mid); if(!m) return;
+  var ts=tropasAtivas().filter(function(t){ return getMangaId(t.manga||'')===mid; });
+  document.getElementById('mm-titulo').textContent='🌿 '+mapaNomeManga(mid);
+  var h='';
+  if(ts.length){
+    ts.forEach(function(t){ h+='<div class="mm-tropa"><div class="mm-info"><strong>🐂 '+t.nome+'</strong>'+tropaQtd(t)+' cabeças'+mapaDiasTxt(t)+'</div><button type="button" onclick="mapaIniciarMover('+t.id+')">🌿 Mover</button></div>'; });
+  } else {
+    var outras=tropasAtivas();
+    h+='<div class="mm-vazio">Manga vazia (≈'+m.alq+' alq.).'+(outras.length?' Trazer uma tropa para cá:':'')+'</div>';
+    outras.forEach(function(t){ h+='<div class="mm-tropa"><div class="mm-info"><strong>🐂 '+t.nome+'</strong>'+tropaQtd(t)+' cab. · hoje em '+(t.manga||'sem manga')+'</div><button type="button" class="sec" onclick="mapaTrazerPara('+t.id+',\''+mid+'\')">Trazer</button></div>'; });
+  }
+  document.getElementById('mm-corpo').innerHTML=h;
+  document.getElementById('modal-mapa-manga').classList.add('open');
+}
+function fecharMapaManga(){ document.getElementById('modal-mapa-manga').classList.remove('open'); }
+function mapaIniciarMover(tid){
+  var t=state.tropas.find(function(x){return x.id===tid;}); if(!t) return;
+  fecharMapaManga(); mapaMovendoId=tid;
+  var b=document.getElementById('mapa-movendo');
+  b.innerHTML='<span>🐂 Movendo <b>'+t.nome+'</b> ('+tropaQtd(t)+' cab.)<br><span style="opacity:.9;font-size:.78rem">Toque na manga de destino</span></span><button type="button" onclick="mapaCancelarMover()">Cancelar</button>';
+  b.style.display='flex';
+  renderMapa();
+}
+function mapaCancelarMover(){ mapaMovendoId=null; var b=document.getElementById('mapa-movendo'); if(b) b.style.display='none'; if(document.getElementById('mapa').classList.contains('active')) renderMapa(); }
+function mapaEscolherDestino(mid){
+  var t=state.tropas.find(function(x){return x.id===mapaMovendoId;}); if(!t){ mapaCancelarMover(); return; }
+  if(getMangaId(t.manga||'')===mid){ toast('Já está aqui — toque em outra manga','error'); return; }
+  mapaCancelarMover(); mapaTrazerPara(t.id, mid);
+}
+function mapaTrazerPara(tid, mid){
+  fecharMapaManga();
+  var nome=mapaNomeManga(mid); if(!nome) return;
+  abrirModalTropaManga(tid);
+  var sel=document.getElementById('tmg-manga');
+  if(sel && !Array.prototype.some.call(sel.options,function(o){ return o.value===nome; })){ var o=document.createElement('option'); o.value=nome; o.textContent=nome; sel.appendChild(o); }
+  if(sel) sel.value=nome;
 }
 function irParaTropa(id){ var el=document.getElementById('tropa-card-'+id); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.style.outline='3px solid var(--gold)'; setTimeout(function(){ el.style.outline=''; },1800); } }
 
