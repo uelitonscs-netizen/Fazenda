@@ -1297,7 +1297,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-13a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-13b</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -6348,8 +6348,15 @@ function gerarRelatorioPDF(opts){
   html += 'tr:nth-child(even) td{background:#F9F9F9}';
   html += '.pos{color:#2E7D4F;font-weight:700}.neg{color:#C0392B;font-weight:700}';
   html += '.badge{background:#E8F5E9;color:#2E7D4F;border-radius:4px;padding:2px 6px;font-size:10px}';
-  html += '@media print{body{margin:1cm}}';
-  html += '</style></head><body>';
+  html += '@media print{body{margin:1cm}.no-print{display:none!important}}';
+  html += '@media(max-width:600px){body{margin:12px}}';
+  html += '#rel-barra{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 10px;margin-bottom:6px;border-bottom:1px solid #ddd;display:flex;gap:8px;flex-wrap:wrap;align-items:center}';
+  html += '#rel-barra button{font:700 14px Arial,sans-serif;border-radius:10px;padding:10px 14px;cursor:pointer;border:1.5px solid #1B4D2E}';
+  html += '#rel-enviar{background:#1B4D2E;color:#fff;flex:1}#rel-enviar:disabled{opacity:.6}#rel-imprimir{background:#fff;color:#1B4D2E}';
+  html += '#rel-msg{flex-basis:100%;font-size:12px;color:#666}#rel-msg:empty{display:none}';
+  html += '</style></head><body data-arquivo="Relatorio-Fazenda-'+new Date().toISOString().slice(0,10)+'.pdf">';
+  html += '<div id="rel-barra" class="no-print"><button id="rel-enviar" type="button">⏳ Preparando PDF…</button><button id="rel-imprimir" type="button">🖨️ Salvar PDF</button><div id="rel-msg"></div></div>';
+  html += '<div id="rel-conteudo">';
 
   // Header
   html += '<h1>🐄 Fazenda Gestão — Relatório</h1>';
@@ -6538,6 +6545,8 @@ function gerarRelatorioPDF(opts){
   }
 
   html += '<div style="margin-top:30px;color:#999;font-size:10px;text-align:center">Fazenda Gestão — Relatório gerado em '+hoje+'</div>';
+  html += '</div>';
+  html += '<script>('+relBarraEnviar.toString()+')();<\/script>';
   html += '</body></html>';
 
   var blob = new Blob([html], {type: 'text/html'});
@@ -6548,6 +6557,37 @@ function gerarRelatorioPDF(opts){
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
 }
 
+// Roda DENTRO da página do relatório: monta um PDF de verdade e manda pelo compartilhar do celular
+// (WhatsApp etc.). Antes o compartilhar mandava o link "blob:", que só existe no próprio celular.
+function relBarraEnviar(){
+  var nomeArq=document.body.getAttribute('data-arquivo')||'Relatorio-Fazenda.pdf';
+  var bE=document.getElementById('rel-enviar'), bP=document.getElementById('rel-imprimir'), msg=document.getElementById('rel-msg');
+  var pdfFile=null, erro=null;
+  function pronto(){ bE.disabled=false; bE.textContent=pdfFile?'📤 Enviar PDF (WhatsApp…)':'📤 Tentar de novo'; if(erro) msg.textContent='Não deu para montar o PDF ('+erro+'). Confira a internet ou use 🖨️ Salvar PDF.'; }
+  function carregar(cb){ if(window.html2pdf) return cb(); var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload=cb; sc.onerror=function(){ erro='sem internet'; pronto(); }; document.head.appendChild(sc); }
+  function gerar(){
+    erro=null; bE.disabled=true; bE.textContent='⏳ Preparando PDF…'; msg.textContent='';
+    carregar(function(){
+      if(!window.html2pdf){ erro='sem internet'; return pronto(); }
+      var el=document.getElementById('rel-conteudo');
+      var h=Math.max(el.scrollHeight,1000), esc=Math.max(1,Math.min(2,Math.sqrt(12e6/(720*h))));
+      window.html2pdf().set({ margin:[8,8,10,8], filename:nomeArq, image:{type:'jpeg',quality:0.92},
+        html2canvas:{scale:esc}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+        pagebreak:{mode:['css','legacy'], avoid:['tr','.kpi','h2']} })
+      .from(el).outputPdf('blob').then(function(b){ pdfFile=new File([b],nomeArq,{type:'application/pdf'}); pronto(); })
+      .catch(function(e){ erro=(e&&e.message)||'erro'; pronto(); });
+    });
+  }
+  function baixar(){ var u=URL.createObjectURL(pdfFile); var a=document.createElement('a'); a.href=u; a.download=nomeArq; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); },4000); msg.textContent='PDF salvo em Downloads — no WhatsApp, anexe pelo 📎 › Documento.'; }
+  bE.onclick=function(){
+    if(!pdfFile) return gerar();
+    if(navigator.canShare && navigator.canShare({files:[pdfFile]})){
+      navigator.share({files:[pdfFile], title:'Relatório da Fazenda'}).catch(function(e){ if(e&&e.name==='AbortError') return; baixar(); });
+    } else baixar();
+  };
+  bP.onclick=function(){ window.print(); };
+  gerar();
+}
 
 // ===== CONFIG TAB =====
 function initConfigTab(){
