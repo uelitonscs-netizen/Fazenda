@@ -1297,7 +1297,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-08a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-13a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -6232,6 +6232,8 @@ function abrirModalRelatorio(){
     '<div style="font-weight:700;font-size:1rem;margin-bottom:.25rem;color:var(--text)">📄 Gerar Relatório</div>'+
     '<div style="font-size:.75rem;color:var(--clay);margin-bottom:1rem">Selecione o que incluir:</div>'+
 
+    '<div id="tog-semreais" class="tog-item" style="display:flex;justify-content:space-between;align-items:center;padding:.6rem .75rem;border:1.5px solid var(--border);border-radius:10px;margin-bottom:.9rem;cursor:pointer;background:var(--bg)">'+
+    '<span style="font-size:.85rem;font-weight:700">🚫 Sem valores em R$<br><span style="font-size:.7rem;font-weight:500;color:var(--clay)">só cabeças, pesos e mangas</span></span><span class="tog-dot" style="width:36px;height:20px;background:var(--border);border-radius:10px;display:flex;align-items:center;padding:2px;box-sizing:border-box;flex-shrink:0"><span style="width:16px;height:16px;background:#FFF;border-radius:50%;display:block;margin-left:0"></span></span></div>'+
     '<div id="tog-resumo" class="tog-item tog-on" style="display:flex;justify-content:space-between;align-items:center;padding:.6rem .75rem;border:1.5px solid var(--green-mid);border-radius:10px;margin-bottom:.5rem;cursor:pointer;background:var(--green-light)">'+
     '<span style="font-size:.85rem;font-weight:600">📊 Resumo Geral</span><span class="tog-dot" style="width:36px;height:20px;background:var(--green);border-radius:10px;display:flex;align-items:center;padding:2px;box-sizing:border-box"><span style="width:16px;height:16px;background:#FFF;border-radius:50%;margin-left:auto"></span></span></div>'+
 
@@ -6269,7 +6271,7 @@ function abrirModalRelatorio(){
   document.body.appendChild(overlay);
 
   // Wire toggles
-  var togIds = ['tog-resumo','tog-lotes','tog-supl','tog-custos','tog-pesagens','tog-vendas','tog-aluguel','tog-pagamentos','tog-tropas','tog-animais'];
+  var togIds = ['tog-semreais','tog-resumo','tog-lotes','tog-supl','tog-custos','tog-pesagens','tog-vendas','tog-aluguel','tog-pagamentos','tog-tropas','tog-animais'];
   for(var ti=0; ti<togIds.length; ti++){
     (function(id){
       var el = document.getElementById(id);
@@ -6309,7 +6311,8 @@ function abrirModalRelatorio(){
       aluguel:  document.getElementById('tog-aluguel').classList.contains('tog-on'),
       pagamentos: document.getElementById('tog-pagamentos').classList.contains('tog-on'),
       tropas: document.getElementById('tog-tropas').classList.contains('tog-on'),
-      animais: document.getElementById('tog-animais').classList.contains('tog-on')
+      animais: document.getElementById('tog-animais').classList.contains('tog-on'),
+      semReais: document.getElementById('tog-semreais').classList.contains('tog-on')
     };
     overlay.parentNode.removeChild(overlay);
     gerarRelatorioPDF(opts);
@@ -6317,6 +6320,7 @@ function abrirModalRelatorio(){
 }
 
 function gerarRelatorioPDF(opts){
+  if(opts.semReais){ opts.custos=false; opts.vendas=false; opts.aluguel=false; opts.pagamentos=false; }
   var hoje = new Date().toLocaleDateString('pt-BR');
   var totalCabecas = state.lotes.filter(function(l){ return l.tipo!=='terceiro'&&l.tipo!=='encerrado'; }).reduce(function(a,l){return a+l.qtd;},0);
   var totalTerceiros = state.lotes.filter(function(l){ return l.tipo==='terceiro'; }).reduce(function(a,l){return a+l.qtd;},0);
@@ -6358,11 +6362,14 @@ function gerarRelatorioPDF(opts){
   html += '<h2>📊 Resumo Geral</h2>';
   html += '<div class="grid">';
   html += '<div class="kpi"><div class="kpi-label">Total de Cabeças</div><div class="kpi-value">'+totalCabecas+'</div></div>';
+  if(opts.semReais){ if(totalTerceiros>0) html += '<div class="kpi"><div class="kpi-label">De terceiros</div><div class="kpi-value">'+totalTerceiros+'</div></div>'; }
+  else {
   html += '<div class="kpi"><div class="kpi-label">Investimento</div><div class="kpi-value">'+fmt(investimento)+'</div></div>';
   html += '<div class="kpi"><div class="kpi-label">Custo Mensal</div><div class="kpi-value">'+fmt(custoMes)+'</div></div>';
   if(aluguelMes>0) html += '<div class="kpi"><div class="kpi-label">Aluguel/mês</div><div class="kpi-value">'+fmt(aluguelMes)+'</div></div>';
   if(totalVendas>0){ html += '<div class="kpi"><div class="kpi-label">Total Vendas</div><div class="kpi-value">'+fmt(totalVendas)+'</div></div>'; }
   if(totalLucroVendas!==0){ html += '<div class="kpi"><div class="kpi-label">Lucro Vendas</div><div class="kpi-value '+(totalLucroVendas>=0?'pos':'neg')+'">'+fmt(totalLucroVendas)+'</div></div>'; }
+  }
   html += '</div>';
 
   }
@@ -6385,7 +6392,8 @@ function gerarRelatorioPDF(opts){
       html += '<td>'+(l.pesoAtual?fmtN(l.pesoAtual,1)+'@':'—')+'</td>';
       html += '<td>'+(l.pesoMeta?fmtN(l.pesoMeta,1)+'@':'—')+'</td>';
       html += '<td>'+(gmd?'<span class="pos">'+fmtN(gmd,3)+'@/dia'+(diasMeta?' (~'+diasMeta+'d)':'')+'</span>':'—')+'</td>';
-      html += '<td>'+(l.manga||'—')+'</td>';
+      var mgs=[]; try{ tropasDoLote(l.id).forEach(function(x){ if(x.tropa.manga && mgs.indexOf(x.tropa.manga)<0) mgs.push(x.tropa.manga); }); }catch(e){}
+      html += '<td>'+(mgs.length?mgs.join(', '):(l.manga||'—'))+'</td>';
       html += '</tr>';
     });
     html += '</table>';
