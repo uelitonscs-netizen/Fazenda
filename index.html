@@ -5146,10 +5146,16 @@ function _executarLoginBiometria(credData){
         timeout: 60000
       }
     }).then(function(){
-      // Sign in to Firebase Auth before entrar
-      auth.signInWithEmailAndPassword('dono@fazenda.com', 'fazenda2025')
-        .then(function(){ entrar('dono'); toast('✅ Autenticado com biometria!'); })
-        .catch(function(){ entrar('dono'); toast('✅ Autenticado com biometria!'); });
+      // A digital não guarda senha: só abre o app se este aparelho ainda está logado como Dono no Firebase
+      var u = auth.currentUser;
+      if(u && u.email === 'dono@fazenda.com'){
+        entrar('dono'); toast('✅ Autenticado com biometria!');
+      } else {
+        var si = document.getElementById('senha-input');
+        if(si){ si.dataset.modo = 'dono'; si.placeholder = 'Senha do Dono'; }
+        tentarDono();
+        toast('🔒 Por segurança, digite a senha do Dono','error');
+      }
     }).catch(function(e){
       if(e.name === 'NotAllowedError'){
         toast('Autenticação cancelada','error');
