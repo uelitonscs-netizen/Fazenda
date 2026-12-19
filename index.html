@@ -1297,7 +1297,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-13b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-19a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2481,7 +2481,13 @@ function startListening(){
 }
 
 // ===== LOGIN =====
+// Volta o botão e o campo de senha ao normal (antes ficava preso em "Verificando..." depois de Sair)
+function resetarLoginForm(){
+  var b=document.getElementById('btn-confirmar'); if(b){ b.disabled=false; b.textContent='Entrar'; }
+  var si=document.getElementById('senha-input'); if(si){ si.value=''; si.dataset.modo='dono'; si.placeholder='••••••'; }
+}
 function tentarDono(){
+  var si=document.getElementById('senha-input'); if(si){ si.dataset.modo='dono'; si.placeholder='••••••'; }
   document.getElementById('senha-wrap').style.display='block';
   setTimeout(function(){document.getElementById('senha-input').focus();},100);
 }
@@ -2498,6 +2504,7 @@ function confirmarSenha(){
 
   auth.signInWithEmailAndPassword(email, s)
     .then(function(){
+      resetarLoginForm();
       entrar(modo);
     })
     .catch(function(e){
@@ -2577,7 +2584,8 @@ function sair(){
   document.getElementById('app-screen').style.display='none';
   mostrarSeletorFazenda();
   document.getElementById('senha-wrap').style.display='none';
-  document.getElementById('senha-input').value='';
+  resetarLoginForm();
+  var fab=document.getElementById('fab-btn'); if(fab) fab.style.display='none';
 }
 
 function alterarSenhaVaqueiro(){
