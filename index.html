@@ -280,7 +280,12 @@ tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(212,168,83,.03)
   box-shadow:var(--shadow);
 }
 .collapse-body.open{display:block;}
-
+/* Cadastro de animal: ajudas só do visual novo */
+body.ui-classico .so-novo{display:none!important;}
+body:not(.ui-classico) .so-classico{display:none!important;}
+.opc{font-weight:400;opacity:.6;font-size:.85em;}
+.an-ajuda{font-size:.72rem;color:var(--clay);margin-top:.3rem;}
+.an-ajuda.est{color:var(--gold);}
 </style>
 <style id="css-novo">
 /* ===== FASE 1: navegação embaixo, sub-abas, ações rápidas, "Precisa de atenção" e base visual ===== */
@@ -561,20 +566,22 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
         <div class="collapse-body" id="form-animal">
           <div class="form-grid three">
             <div class="field"><label>Nº do Brinco *</label><input type="text" id="an-brinco" placeholder="Ex: 0042"></div>
-            <div class="field"><label>Lote</label><select id="an-lote"></select></div>
+            <div class="field"><label>Lote <span class="so-novo opc">(opcional)</span></label><select id="an-lote"></select></div>
             <div class="field"><label>Tipo</label><select id="an-tipo"><option value="novilha">Novilha</option><option value="vaca">Vaca</option><option value="bezerro">Bezerra/o</option><option value="cria_terra">Cria da Terra</option><option value="touro">Touro</option></select></div>
-            <div class="field"><label>Raça</label><input type="text" id="an-raca" placeholder="Ex: Nelore cruzado"></div>
-            <div class="field"><label>Marca permanente</label><input type="text" id="an-marca" placeholder="Ex: ferro na anca, mancha na testa"></div>
-            <div class="field"><label>Peso Atual (@)</label><input type="number" id="an-peso" placeholder="9.0" step="0.1"></div>
-            <div class="field"><label>Sexo</label><select id="an-sexo"><option value="femea">Fêmea</option><option value="macho">Macho</option></select></div>
-            <div class="field"><label>Data Nascimento</label><input type="date" id="an-nasc"></div>
-            <div class="field"><label>Data Entrada</label><input type="date" id="an-entrada"></div>
+            <div class="field"><label>Raça <span class="so-novo opc">(opcional)</span></label><input type="text" id="an-raca" placeholder="Ex: Nelore cruzado"></div>
+            <div class="field"><label>Marca permanente <span class="so-novo opc">(opcional)</span></label><input type="text" id="an-marca" placeholder="Ex: ferro na anca, mancha na testa"></div>
+            <div class="field"><label>Peso Atual (@) <span class="so-novo opc">(opcional)</span></label><input type="number" id="an-peso" placeholder="9.0" step="0.1"></div>
+            <div class="field"><label>Sexo</label><select id="an-sexo" onchange="anAtualizarPartos()"><option value="femea">Fêmea</option><option value="macho">Macho</option></select></div>
+            <div class="field"><label>Data Nascimento <span class="so-novo opc">(opcional)</span></label><input type="date" id="an-nasc" oninput="anNascManual()"><div class="so-novo" style="margin-top:.4rem"><div class="an-ajuda" style="margin:0 0 .25rem">Não sabe a data? Idade pelos dentes</div><select id="an-idade-dentes" onchange="anIdadeDentes()"><option value="">— escolher —</option><option value="12">Dente de leite (até ~1,5 ano)</option><option value="24">2 dentes (~2 anos)</option><option value="36">4 dentes (~3 anos)</option><option value="42">6 dentes (~3,5 anos)</option><option value="54">Boca cheia (4 anos ou mais)</option></select><div class="an-ajuda" style="margin:.4rem 0 .25rem">…ou idade em meses</div><input type="number" id="an-idade-meses" min="0" step="1" placeholder="ex: 30" oninput="anIdadeMeses()"></div><div class="an-ajuda est so-novo" id="an-nasc-info"></div></div>
+            <div class="field"><label>Data Entrada <span class="so-novo opc">(vazio = hoje)</span></label><input type="date" id="an-entrada"></div>
             <div class="field"><label>Status</label><select id="an-status"><option value="ativo">Ativo</option><option value="gestante">Gestante</option><option value="lactacao">Em Lactação</option><option value="seca">Seca</option><option value="vendido">Vendido</option><option value="morto">Morto/Descartado</option></select></div>
           </div>
-          <div class="field" style="margin-top:.75rem"><label>Último / Próximo Parto</label>
-            <div class="form-grid"><input type="date" id="an-parto-ultimo"><input type="date" id="an-parto-proximo"></div>
+          <div class="field" id="an-partos-wrap" style="margin-top:.75rem"><label><span class="so-classico">Último / Próximo Parto</span><span class="so-novo">Partos <span class="so-novo opc">(opcional)</span></span></label>
+            <div class="form-grid"><div><div class="an-ajuda so-novo" style="margin:0 0 .25rem">Último parto</div><input type="date" id="an-parto-ultimo"></div><div><div class="an-ajuda so-novo" style="margin:0 0 .25rem">Próximo parto</div><input type="date" id="an-parto-proximo" oninput="anPartoManual()"></div></div>
+            <div class="so-novo" style="margin-top:.4rem"><div class="an-ajuda" style="margin:0 0 .25rem">Veio prenha? De quantos meses? (calcula o próximo parto)</div><input type="number" id="an-prenhez-meses" min="0" max="9.5" step="0.5" placeholder="ex: 5" oninput="anPrenhez()"></div>
+            <div class="an-ajuda est so-novo" id="an-parto-info"></div>
           </div>
-          <div class="field" style="margin-top:.75rem"><label>Observações</label><textarea id="an-obs" rows="2" placeholder="Características, histórico..."></textarea></div>
+          <div class="field" style="margin-top:.75rem"><label>Observações <span class="so-novo opc">(opcional)</span></label><textarea id="an-obs" rows="2" placeholder="Características, histórico..."></textarea></div>
 
           <!-- FOTO DO ANIMAL -->
           <div class="field" style="margin-top:.75rem">
@@ -1297,7 +1304,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-25a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-25b</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2675,6 +2682,7 @@ function aplicarVisual(){
   ['atencao-card','atencao-card-vaq'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = cl ? 'none' : ''; });
   if(cl){ var sub=document.getElementById('sub-nav'); if(sub){ sub.style.display='none'; sub.innerHTML=''; } }
   moverCartoesFinanceiro(!cl);
+  try{ anAtualizarPartos(); }catch(e){}
 }
 // Fase 3: no visual novo, Custos do mês, Resumo Financeiro e Custo da arroba ficam em Financeiro › Resumo.
 // São os mesmos elementos (mesmos ids), só mudam de lugar — no clássico voltam para o Início.
@@ -4023,10 +4031,12 @@ function salvarAnimal(){
     peso:parseFloat(document.getElementById('an-peso').value)||null,
     sexo:document.getElementById('an-sexo').value,
     nascimento:document.getElementById('an-nasc').value||null,
+    nascAprox:(document.getElementById('an-nasc').value && document.getElementById('an-nasc').dataset.aprox==='1')?true:null,
     entrada:document.getElementById('an-entrada').value||new Date().toISOString().split('T')[0],
     status:document.getElementById('an-status').value,
     partoUltimo:document.getElementById('an-parto-ultimo').value||null,
     partoProximo:document.getElementById('an-parto-proximo').value||null,
+    partoProxAprox:(document.getElementById('an-parto-proximo').value && document.getElementById('an-parto-proximo').dataset.aprox==='1')?true:null,
     obs:document.getElementById('an-obs').value.trim(),marca:(document.getElementById('an-marca')?document.getElementById('an-marca').value.trim():''),foto:null,eventos:[],pesagens:[],brincosAnteriores:[]};
   var eid=document.getElementById('an-brinco').dataset.editId;
   // Foto: a inteira vai para <fazenda>_fotos/<id>; no animal fica só a miniatura (o app abre leve mesmo com o rebanho todo fotografado)
@@ -4040,7 +4050,49 @@ function salvarAnimal(){
   if(apagarFotoDe){ delete _fotoCache[apagarFotoDe]; try{ db.ref(fotosPath(apagarFotoDe)).remove().catch(function(){}); }catch(e){} }
   saveToFirebase();toast('✅ Animal salvo!');limparFormAnimal();renderAnimais();
 }
-function limparFormAnimal(){['an-brinco','an-raca','an-peso','an-nasc','an-entrada','an-obs','an-parto-ultimo','an-parto-proximo'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;}});removerFoto();}
+function limparFormAnimal(){['an-brinco','an-raca','an-peso','an-nasc','an-entrada','an-obs','an-parto-ultimo','an-parto-proximo','an-idade-dentes','an-idade-meses','an-prenhez-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;delete el.dataset.aprox;}});removerFoto();anDesfazStatusAuto();anInfoNasc();anInfoParto();anAtualizarPartos();}
+// ===== Cadastro de animal comprado: idade pelos dentes, parto pela prenhez (datas marcadas como estimadas) =====
+function anIsoLocal(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
+function anIdadeTexto(nasc, aprox){
+  if(!nasc) return '';
+  var n=new Date(nasc+'T00:00:00'), h=new Date();
+  var meses=(h.getFullYear()-n.getFullYear())*12+(h.getMonth()-n.getMonth()); if(h.getDate()<n.getDate()) meses--;
+  if(meses<0) return '';
+  if(aprox){ var t = meses<24 ? '~'+meses+' meses' : '~'+(Math.round(meses/6)/2).toString().replace('.',',')+' anos'; return t+' (estimada)'; }
+  if(meses<24) return meses+(meses===1?' mês':' meses');
+  var a=Math.floor(meses/12), r=meses%12; return a+' anos'+(r?' e '+r+(r===1?' mês':' meses'):'');
+}
+function anInfoNasc(){
+  var el=document.getElementById('an-nasc-info'), n=document.getElementById('an-nasc'); if(!el||!n) return;
+  el.textContent = (n.value && n.dataset.aprox==='1') ? '📅 Nascimento estimado: '+new Date(n.value+'T00:00:00').toLocaleDateString('pt-BR')+' · '+anIdadeTexto(n.value,true) : '';
+}
+function anInfoParto(){
+  var el=document.getElementById('an-parto-info'), p=document.getElementById('an-parto-proximo'); if(!el||!p) return;
+  el.textContent = (p.value && p.dataset.aprox==='1') ? '🐣 Parto previsto (estimado): '+new Date(p.value+'T00:00:00').toLocaleDateString('pt-BR') : '';
+}
+function anDefinirIdadeMeses(m){
+  var n=document.getElementById('an-nasc');
+  if(!(m>=0)){ if(n.dataset.aprox==='1'){ n.value=''; delete n.dataset.aprox; } anInfoNasc(); return; }
+  var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-Math.round(m)); d.setDate(15);
+  n.value=anIsoLocal(d); n.dataset.aprox='1'; anInfoNasc();
+}
+function anIdadeDentes(){ var v=document.getElementById('an-idade-dentes').value; document.getElementById('an-idade-meses').value=v; anDefinirIdadeMeses(v===''?NaN:parseFloat(v)); }
+function anIdadeMeses(){ var v=document.getElementById('an-idade-meses').value; document.getElementById('an-idade-dentes').value=''; anDefinirIdadeMeses(v===''?NaN:parseFloat(v)); }
+function anNascManual(){ var n=document.getElementById('an-nasc'); delete n.dataset.aprox; document.getElementById('an-idade-dentes').value=''; document.getElementById('an-idade-meses').value=''; anInfoNasc(); }
+function anPrenhez(){
+  var v=parseFloat(document.getElementById('an-prenhez-meses').value), p=document.getElementById('an-parto-proximo');
+  if(!(v>=0) || v>9.5){ if(p.dataset.aprox==='1'){ p.value=''; delete p.dataset.aprox; } anDesfazStatusAuto(); anInfoParto(); return; }
+  var d=new Date(); d.setDate(d.getDate()+Math.max(0,Math.round(290-v*30.4)));  // gestação ~290 dias
+  p.value=anIsoLocal(d); p.dataset.aprox='1';
+  var st=document.getElementById('an-status'); if(st && st.value==='ativo'){ st.value='gestante'; st.dataset.auto='1'; }
+  anInfoParto();
+}
+function anDesfazStatusAuto(){ var st=document.getElementById('an-status'); if(st && st.dataset.auto==='1'){ if(st.value==='gestante') st.value='ativo'; delete st.dataset.auto; } }
+function anPartoManual(){ var p=document.getElementById('an-parto-proximo'); delete p.dataset.aprox; document.getElementById('an-prenhez-meses').value=''; anInfoParto(); }
+function anAtualizarPartos(){
+  var w=document.getElementById('an-partos-wrap'), s=document.getElementById('an-sexo'); if(!w||!s) return;
+  w.style.display = (!visualClassico() && s.value==='macho') ? 'none' : '';
+}
 function editarAnimal(id){
   openCollapse('form-animal');
   fecharModal();
@@ -4051,6 +4103,12 @@ function editarAnimal(id){
   document.getElementById('an-sexo').value=a.sexo;document.getElementById('an-nasc').value=a.nascimento||'';
   document.getElementById('an-entrada').value=a.entrada||'';document.getElementById('an-status').value=a.status;
   document.getElementById('an-parto-ultimo').value=a.partoUltimo||'';document.getElementById('an-parto-proximo').value=a.partoProximo||'';
+  ['an-idade-dentes','an-idade-meses','an-prenhez-meses'].forEach(function(i){ var e=document.getElementById(i); if(e) e.value=''; });
+  delete document.getElementById('an-status').dataset.auto;
+  var _n=document.getElementById('an-nasc'), _p=document.getElementById('an-parto-proximo');
+  if(a.nascimento && a.nascAprox) _n.dataset.aprox='1'; else delete _n.dataset.aprox;
+  if(a.partoProximo && a.partoProxAprox) _p.dataset.aprox='1'; else delete _p.dataset.aprox;
+  anInfoNasc(); anInfoParto(); anAtualizarPartos();
   document.getElementById('an-obs').value=a.obs||'';if(document.getElementById('an-marca'))document.getElementById('an-marca').value=a.marca||'';
   // Restaura foto se existir (mostra a miniatura e troca pela inteira quando chega)
   if(fotoMiniDe(a)){
@@ -4105,8 +4163,12 @@ function abrirAnimal(id){
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">LOTE</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((lote?lote.nome:'—'))+'</div></div>';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">PESO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((a.peso?a.peso+' @':'—'))+'</div></div>';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">SEXO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((a.sexo==='femea'?'Fêmea':'Macho'))+'</div></div>';
+  if(!visualClassico()){
+    var _idade=anIdadeTexto(a.nascimento, a.nascAprox);
+    h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">NASCIMENTO</span><div style="font-size:.85rem;margin-top:.2rem">'+(a.nascimento? (a.nascAprox? _esc(_idade) : _esc(fd(a.nascimento))+(_idade?' · '+_esc(_idade):'')) : '—')+'</div></div>';
+  }
   if(a.partoUltimo) h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">ÚLTIMO PARTO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc(fd(a.partoUltimo))+'</div></div>';
-  if(a.partoProximo) h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">PRÓXIMO PARTO</span><div style="font-size:.85rem;margin-top:.2rem;color:var(--gold)">'+_esc(fd(a.partoProximo))+'</div></div>';
+  if(a.partoProximo) h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">PRÓXIMO PARTO</span><div style="font-size:.85rem;margin-top:.2rem;color:var(--gold)">'+_esc(fd(a.partoProximo))+((a.partoProxAprox&&!visualClassico())?' <span style="font-size:.72rem;opacity:.75">(estimado)</span>':'')+'</div></div>';
   h+='</div>';
   if(a.obs) h+='<div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;margin-bottom:1rem;font-size:.8rem;color:var(--clay);font-style:italic">'+_esc(a.obs)+'</div>';
   var tpF=tropaDoAnimal(a); if(tpF) h+='<div style="font-size:.8rem;margin:-.4rem 0 .5rem">🐂 Tropa: <strong>'+_esc(tpF.nome)+'</strong>'+_esc((tpF.manga?' · 🌿 '+tpF.manga:''))+'</div>';
