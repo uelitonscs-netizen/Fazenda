@@ -1297,7 +1297,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-19a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-25a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2329,7 +2329,10 @@ function importarBackupJSON(input){
   var reader = new FileReader();
   reader.onload = function(ev){
     try{
-      var payload = JSON.parse(ev.target.result);
+      var txt = ev.target.result, payload;
+      try { payload = JSON.parse(txt); }
+      catch(e1){ // backups baixados entre 22 e 25/12/2026 saíram com &quot; no lugar das aspas: desfaz e tenta de novo
+        payload = JSON.parse(String(txt).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')); }
       var dados = payload && payload.dados ? payload.dados : payload;
       if(!dados || !Array.isArray(dados.lotes)) throw new Error('Arquivo não parece um backup do Fazenda Gestão');
       var chaves=['lotes','insumos','custos','animais','baixas','pesagens','vendas','trocas','pagamentos','tropas'];
@@ -2337,6 +2340,7 @@ function importarBackupJSON(input){
         var novo={}; chaves.forEach(function(k){ novo[k]=Array.isArray(dados[k])?dados[k]:[]; });
         state = novo; dadosCarregados = true;
         if(payload.prazoDashboard) { prazoDashboard = parseInt(payload.prazoDashboard)||10; db.ref(prazoDashboardPath()).set(prazoDashboard).catch(function(){}); }
+        if(payload.fotos && typeof payload.fotos==='object'){ _fotoCache={}; db.ref(fotosBasePath()).set(payload.fotos).catch(function(){ toast('⚠️ As fotos do backup não foram restauradas','error'); }); }
         saveToFirebase();
         toast('📥 Backup restaurado');
         renderAll(); renderDashboard();
@@ -2349,7 +2353,16 @@ function importarBackupJSON(input){
 function exportarBackupJSON(){
   if(!dadosCarregados){ toast('Dados ainda não carregaram','error'); return; }
   var payload = { app:'Fazenda Gestão', fazenda:getFirebasePrefix(), geradoEm:new Date().toISOString(), prazoDashboard:prazoDashboard, dados:state };
-  var blob = new Blob([_esc(JSON.stringify(payload, null, 2))], {type:'application/json'});
+  // As fotos dos animais ficam guardadas à parte (<fazenda>_fotos): o backup leva elas junto
+  var terminar=function(){ baixarBackupJSON(payload); };
+  try {
+    db.ref(fotosBasePath()).once('value').then(function(snap){ var f=snap.val(); if(f) payload.fotos=f; terminar(); })
+      .catch(function(){ toast('⚠️ Fotos não entraram no backup (sem acesso)','error'); terminar(); });
+  } catch(e){ terminar(); }
+}
+function baixarBackupJSON(payload){
+  // Sem _esc aqui: é um arquivo JSON, não HTML — escapar as aspas estragava o backup
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   var d = new Date(); var pad=function(n){return n<10?'0'+n:n;};
@@ -2473,6 +2486,7 @@ function startListening(){
       state.tropas.forEach(function(t){ if(t.parcelas&&!Array.isArray(t.parcelas)) t.parcelas=Object.values(t.parcelas); if(!t.parcelas) t.parcelas=[]; if(t.historico&&!Array.isArray(t.historico)) t.historico=Object.values(t.historico); });
       dadosCarregados = true;
       if(migrarTropas()) saveToFirebase();
+      setTimeout(function(){ try{ migrarFotosAnimais(); }catch(e){ console.warn('migrar fotos', e); } }, 1500);
       if(fazendaAtiva === 'mae' && !_mangasSalvas){ MANGAS_NOMES = mangasEmUso(); atualizarSelectMangas(); }
       renderAll();
     } else {
@@ -3360,8 +3374,8 @@ function renderAnimais(){
     var tb=a.tipo==='novilha'?'green':a.tipo==='vaca'?'sky':'yellow';
     ch+='<div class="animal-card" onclick="abrirAnimal('+_escJsRaw(a.id)+')">';
     ch+='<div class="animal-card-header">';
-    if(a.foto){
-      ch+='<div style="width:52px;height:52px;border-radius:8px;overflow:hidden;flex-shrink:0;margin-right:.75rem"><img src="'+_esc(a.foto)+'" style="width:100%;height:100%;object-fit:cover"></div>';
+    if(fotoMiniDe(a)){
+      ch+='<div style="width:52px;height:52px;border-radius:8px;overflow:hidden;flex-shrink:0;margin-right:.75rem"><img src="'+_esc(fotoMiniDe(a))+'" style="width:100%;height:100%;object-fit:cover"></div>';
     }
     ch+='<div><div class="animal-brinco">#'+_esc(a.brinco)+'</div>';
     ch+='<div style="font-size:.7rem;color:var(--clay);margin-top:.12rem">'+_esc((lote?lote.nome:'Sem lote'))+'</div></div>';
@@ -4013,10 +4027,17 @@ function salvarAnimal(){
     status:document.getElementById('an-status').value,
     partoUltimo:document.getElementById('an-parto-ultimo').value||null,
     partoProximo:document.getElementById('an-parto-proximo').value||null,
-    obs:document.getElementById('an-obs').value.trim(),marca:(document.getElementById('an-marca')?document.getElementById('an-marca').value.trim():''),foto:fotoBase64||null,eventos:[],pesagens:[],brincosAnteriores:[]};
+    obs:document.getElementById('an-obs').value.trim(),marca:(document.getElementById('an-marca')?document.getElementById('an-marca').value.trim():''),foto:null,eventos:[],pesagens:[],brincosAnteriores:[]};
   var eid=document.getElementById('an-brinco').dataset.editId;
+  // Foto: a inteira vai para <fazenda>_fotos/<id>; no animal fica só a miniatura (o app abre leve mesmo com o rebanho todo fotografado)
+  var antigo=eid?state.animais.find(function(a){return a.id==eid;}):null, fotoNova=null, apagarFotoDe=null;
+  if(!fotoAlterada && antigo){ animal.foto=antigo.foto||null; if(antigo.fotoMini) animal.fotoMini=antigo.fotoMini; if(antigo.fotoTs) animal.fotoTs=antigo.fotoTs; }
+  else if(fotoAlterada && fotoBase64){ animal.fotoMini=fotoMiniBase64||null; animal.fotoTs=Date.now(); fotoNova=fotoBase64; }
+  else if(fotoAlterada && antigo && antigo.fotoTs){ apagarFotoDe=antigo.id; }
   if(eid){var idx=state.animais.findIndex(function(a){return a.id==eid;});if(idx!==-1){animal.id=parseInt(eid);animal.eventos=state.animais[idx].eventos||[];animal.pesagens=state.animais[idx].pesagens||[];animal.brincosAnteriores=state.animais[idx].brincosAnteriores||[];state.animais[idx]=animal;}delete document.getElementById('an-brinco').dataset.editId;}
   else{if(state.animais.find(function(a){return a.brinco===brinco;})){toast('Brinco '+brinco+' já cadastrado!','error');return;}state.animais.push(animal);}
+  if(fotoNova) gravarFotoAnimal(animal.id, animal.fotoTs, fotoNova);
+  if(apagarFotoDe){ delete _fotoCache[apagarFotoDe]; try{ db.ref(fotosPath(apagarFotoDe)).remove().catch(function(){}); }catch(e){} }
   saveToFirebase();toast('✅ Animal salvo!');limparFormAnimal();renderAnimais();
 }
 function limparFormAnimal(){['an-brinco','an-raca','an-peso','an-nasc','an-entrada','an-obs','an-parto-ultimo','an-parto-proximo'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;}});removerFoto();}
@@ -4031,19 +4052,21 @@ function editarAnimal(id){
   document.getElementById('an-entrada').value=a.entrada||'';document.getElementById('an-status').value=a.status;
   document.getElementById('an-parto-ultimo').value=a.partoUltimo||'';document.getElementById('an-parto-proximo').value=a.partoProximo||'';
   document.getElementById('an-obs').value=a.obs||'';if(document.getElementById('an-marca'))document.getElementById('an-marca').value=a.marca||'';
-  // Restaura foto se existir
-  if(a.foto){
-    fotoBase64=a.foto;
-    document.getElementById('foto-preview').src=a.foto;
+  // Restaura foto se existir (mostra a miniatura e troca pela inteira quando chega)
+  if(fotoMiniDe(a)){
+    removerFoto(); fotoAlterada=false;
+    document.getElementById('foto-preview').src=a.foto||fotoMiniDe(a);
     document.getElementById('foto-preview-wrap').style.display='block';
     document.getElementById('foto-label').style.display='none';
+    if(!a.foto && a.fotoTs) carregarFotoAnimal(a, function(img){ var ed=document.getElementById('an-brinco'); if(img && ed && String(ed.dataset.editId)===String(a.id)) document.getElementById('foto-preview').src=img; });
   } else {
-    removerFoto();
+    removerFoto(); fotoAlterada=false;
   }
   showSectionById('animais');window.scrollTo(0,0);
 }
 function deletarAnimal(id){
   confirmarModal('Remover este animal?', '⚠️', 'Remover', function(){
+    var aDel=state.animais.find(function(a){return a.id===id;}); if(aDel && aDel.fotoTs){ delete _fotoCache[id]; try{ db.ref(fotosPath(id)).remove().catch(function(){}); }catch(e){} }
     state.animais=state.animais.filter(function(a){return a.id!==id;});
     saveToFirebase();toast('🗑️ Animal removido.');fecharModal();renderAnimais();
   });
@@ -4071,8 +4094,9 @@ function abrirAnimal(id){
   var tb=a.tipo==='novilha'?'green':a.tipo==='vaca'?'sky':'yellow';
   var h='';
   // Foto do animal
-  if(a.foto){
-    h+='<img src="'+_esc(a.foto)+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:1rem;border:1px solid var(--border)">';
+  if(fotoMiniDe(a)){
+    h+='<img id="ficha-foto-'+_esc(a.id)+'" src="'+_esc(a.foto||fotoMiniDe(a))+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:1rem;border:1px solid var(--border)">';
+    if(!a.foto && a.fotoTs) setTimeout(function(){ carregarFotoAnimal(a, function(img){ var el=document.getElementById('ficha-foto-'+a.id); if(el&&img) el.src=img; }); }, 0);
   }
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.25rem;margin-bottom:1.1rem">';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">TIPO</span><div style="margin-top:.2rem"><span class="badge '+_esc(tb)+'">'+_esc(a.tipo)+'</span></div></div>';
@@ -4157,7 +4181,57 @@ function renderBrincoGrid(){
 function selecionarRapido(id){fecharModalRapido();setTimeout(function(){abrirModalEvento(id);},150);}
 
 // ===== FOTO DO ANIMAL =====
-var fotoBase64 = null;
+var fotoBase64 = null, fotoMiniBase64 = null, fotoAlterada = false;
+var _fotoCache = {}; // id -> {ts, img}: fotos inteiras já baixadas nesta sessão
+function fotosBasePath(prefix){ return (prefix || getFirebasePrefix()) + '_fotos'; }
+function fotosPath(id){ return fotosBasePath() + '/' + id; }
+function fotoMiniDe(a){ return a ? (a.fotoMini || a.foto || null) : null; }
+function reduzirImagem(src, max, qual, cb){
+  var img=new Image();
+  img.onload=function(){ var w=img.width, h=img.height; if(w>h){ if(w>max){ h=Math.round(h*max/w); w=max; } } else { if(h>max){ w=Math.round(w*max/h); h=max; } }
+    var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg', qual)); };
+  img.onerror=function(){ cb(null); };
+  img.src=src;
+}
+// Grava a foto inteira à parte. Se o banco recusar, a foto fica guardada dentro do animal (como era antes) — não se perde.
+function gravarFotoAnimal(id, ts, img){
+  _fotoCache[id]={ts:ts, img:img};
+  var guardarNoAnimal=function(){ var a=state.animais.find(function(x){ return x.id===id; }); if(a && a.fotoTs===ts){ a.foto=img; saveToFirebase(); } };
+  try { db.ref(fotosPath(id)).set({img:img, ts:ts}).catch(function(e){ console.warn('foto', e); guardarNoAnimal(); }); }
+  catch(e){ guardarNoAnimal(); }
+}
+function carregarFotoAnimal(a, cb){
+  if(a.foto) return cb(a.foto);
+  if(!a.fotoTs) return cb(null);
+  var c=_fotoCache[a.id]; if(c && c.ts===a.fotoTs) return cb(c.img);
+  try { db.ref(fotosPath(a.id)).once('value').then(function(snap){ var v=snap.val(); if(v && v.img){ _fotoCache[a.id]={ts:a.fotoTs, img:v.img}; cb(v.img); } else cb(null); }).catch(function(){ cb(null); }); }
+  catch(e){ cb(null); }
+}
+// Fotos antigas (guardadas dentro do animal) passam para <fazenda>_fotos, uma a uma. Só apaga do animal depois que a cópia foi gravada.
+var _migrandoFotos = {};
+function migrarFotosAnimais(){
+  if(perfil!=='dono' || !dadosCarregados) return;
+  var pre=getFirebasePrefix(); if(_migrandoFotos[pre]) return;
+  var fila=state.animais.filter(function(a){ return a && typeof a.foto==='string' && a.foto.indexOf('data:image')===0 && !a.fotoTs; }).map(function(a){ return a.id; });
+  if(!fila.length) return;
+  _migrandoFotos[pre]=true; var feitas=0;
+  var proxima=function(){
+    if(getFirebasePrefix()!==pre) return; // trocou de fazenda no meio: continua na próxima vez que abrir
+    var id=fila.shift();
+    if(id===undefined){ if(feitas){ saveToFirebase(); renderAnimais(); } return; }
+    var a=state.animais.find(function(x){ return x.id===id; }); if(!a || !a.foto || a.fotoTs) return proxima();
+    var img=a.foto, ts=Date.now();
+    reduzirImagem(img, 160, 0.6, function(mini){
+      if(!mini) return proxima();
+      db.ref(fotosBasePath(pre)+'/'+id).set({img:img, ts:ts}).then(function(){
+        var b=state.animais.find(function(x){ return x.id===id; });
+        if(b && b.foto===img){ b.fotoMini=mini; b.fotoTs=ts; b.foto=null; _fotoCache[id]={ts:ts, img:img}; feitas++; }
+        proxima();
+      }).catch(function(e){ console.warn('migrar fotos', e); if(feitas){ saveToFirebase(); renderAnimais(); } }); // banco recusou: deixa como está
+    });
+  };
+  proxima();
+}
 
 function processarFoto(input){
   var file = input.files[0];
@@ -4175,6 +4249,9 @@ function processarFoto(input){
       canvas.width=w; canvas.height=h;
       canvas.getContext('2d').drawImage(img,0,0,w,h);
       fotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      fotoAlterada = true;
+      var mw=w, mh=h, MM=160; if(mw>mh){ if(mw>MM){ mh=Math.round(mh*MM/mw); mw=MM; } } else { if(mh>MM){ mw=Math.round(mw*MM/mh); mh=MM; } }
+      var cm=document.createElement('canvas'); cm.width=mw; cm.height=mh; cm.getContext('2d').drawImage(img,0,0,mw,mh); fotoMiniBase64 = cm.toDataURL('image/jpeg', 0.6);
       document.getElementById('foto-preview').src = fotoBase64;
       document.getElementById('foto-preview-wrap').style.display = 'block';
       document.getElementById('foto-label').style.display = 'none';
@@ -4185,7 +4262,7 @@ function processarFoto(input){
 }
 
 function removerFoto(){
-  fotoBase64 = null;
+  fotoBase64 = null; fotoMiniBase64 = null; fotoAlterada = true;
   document.getElementById('an-foto').value = '';
   document.getElementById('foto-preview-wrap').style.display = 'none';
   document.getElementById('foto-label').style.display = 'flex';
