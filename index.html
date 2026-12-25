@@ -1304,7 +1304,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-25b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-25c</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -4153,7 +4153,10 @@ function abrirAnimal(id){
   var h='';
   // Foto do animal
   if(fotoMiniDe(a)){
-    h+='<img id="ficha-foto-'+_esc(a.id)+'" src="'+_esc(a.foto||fotoMiniDe(a))+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:1rem;border:1px solid var(--border)">';
+    var _verFoto=!visualClassico();
+    if(_verFoto) h+='<div style="position:relative">';
+    h+='<img id="ficha-foto-'+_esc(a.id)+'" '+(_verFoto?'onclick="abrirVisorFoto('+_escJsRaw(a.id)+')" ':'')+'src="'+_esc(a.foto||fotoMiniDe(a))+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:1rem;border:1px solid var(--border)">';
+    if(_verFoto) h+='<div style="position:absolute;right:.5rem;bottom:1.5rem;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:.25rem .55rem;border-radius:20px;pointer-events:none">🔍 toque para ampliar</div></div>';
     if(!a.foto && a.fotoTs) setTimeout(function(){ carregarFotoAnimal(a, function(img){ var el=document.getElementById('ficha-foto-'+a.id); if(el&&img) el.src=img; }); }, 0);
   }
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.25rem;margin-bottom:1.1rem">';
@@ -4262,6 +4265,44 @@ function gravarFotoAnimal(id, ts, img){
   try { db.ref(fotosPath(id)).set({img:img, ts:ts}).catch(function(e){ console.warn('foto', e); guardarNoAnimal(); }); }
   catch(e){ guardarNoAnimal(); }
 }
+// Visor da foto em tela cheia (visual novo): foto inteira, toque para aproximar, ✕ ou fundo para fechar
+function abrirVisorFoto(id){
+  var a=state.animais.find(function(x){return x.id==id;}); if(!a) return;
+  var v=document.getElementById('visor-foto');
+  if(!v){
+    v=document.createElement('div'); v.id='visor-foto';
+    v.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.94);display:flex;flex-direction:column';
+    v.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;color:#fff;font-size:.9rem"><span id="visor-foto-tit"></span><button id="visor-foto-x" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:2.4rem;height:2.4rem;font-size:1.2rem">✕</button></div>'+
+      '<div id="visor-foto-area" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch"><img id="visor-foto-img" style="max-width:100%;max-height:100%;object-fit:contain"></div>'+
+      '<div id="visor-foto-dica" style="color:rgba(255,255,255,.6);font-size:.72rem;text-align:center;padding:.5rem 0 1rem">Toque na foto para aproximar</div>';
+    document.body.appendChild(v);
+    v.querySelector('#visor-foto-x').onclick=fecharVisorFoto;
+    v.querySelector('#visor-foto-area').onclick=function(e){ if(e.target.id==='visor-foto-area') fecharVisorFoto(); };
+    v.querySelector('#visor-foto-img').onclick=function(e){
+      var img=e.currentTarget, area=document.getElementById('visor-foto-area'), z=img.dataset.zoom==='1';
+      if(z){ img.dataset.zoom=''; img.style.maxWidth='100%'; img.style.maxHeight='100%'; img.style.width=''; area.style.alignItems='center'; area.style.justifyContent='center'; document.getElementById('visor-foto-dica').textContent='Toque na foto para aproximar'; }
+      else {
+        var r=img.getBoundingClientRect(), fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height;
+        img.dataset.zoom='1'; img.style.maxWidth='none'; img.style.maxHeight='none'; img.style.width=(r.width*2.5)+'px';
+        area.style.alignItems='flex-start'; area.style.justifyContent='flex-start';
+        area.scrollLeft=Math.max(0,img.offsetWidth*fx-area.clientWidth/2); area.scrollTop=Math.max(0,img.offsetHeight*fy-area.clientHeight/2);
+        document.getElementById('visor-foto-dica').textContent='Arraste para ver · toque de novo para afastar';
+      }
+    };
+  }
+  var img=document.getElementById('visor-foto-img');
+  img.dataset.zoom=''; img.style.maxWidth='100%'; img.style.maxHeight='100%'; img.style.width='';
+  var area=document.getElementById('visor-foto-area'); area.style.alignItems='center'; area.style.justifyContent='center';
+  document.getElementById('visor-foto-dica').textContent='Toque na foto para aproximar';
+  document.getElementById('visor-foto-tit').textContent='Brinco #'+a.brinco;
+  img.src=a.foto||fotoMiniDe(a)||'';
+  v.style.display='flex';
+  try{ history.pushState({visorFoto:1}, ''); }catch(e){}
+  carregarFotoAnimal(a, function(full){ if(full && v.style.display!=='none') img.src=full; });
+}
+function fecharVisorFoto(){ var v=document.getElementById('visor-foto'); if(!v || v.style.display==='none') return; v.style.display='none'; try{ if(history.state && history.state.visorFoto) history.back(); }catch(e){} }
+// Botão "voltar" do celular fecha a foto em vez de sair da tela
+window.addEventListener('popstate', function(){ var v=document.getElementById('visor-foto'); if(v && v.style.display!=='none') v.style.display='none'; });
 function carregarFotoAnimal(a, cb){
   if(a.foto) return cb(a.foto);
   if(!a.fotoTs) return cb(null);
