@@ -1070,7 +1070,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
               <option value="estoque_sacos">📦 Estoque abaixo de X sacos</option>
               <option value="dias_fazenda">📅 Lote com X dias na fazenda</option>
               <option value="custo_mensal">💰 Custo mensal acima de R$ X</option>
-              <option value="gmd_baixo">⚖️ GMD abaixo de X @/dia</option>
+              <option value="gmd_baixo">⚖️ GMD abaixo do mínimo</option>
               <option value="dias_sem_pesagem">⚖️ Lote sem pesagem há X dias</option>
               <option value="data_livre">🗓️ Alerta em data específica</option>
               <option value="vencimento_doc">📋 Vencimento de documento</option>
@@ -1097,7 +1097,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
           <!-- GMD BAIXO -->
           <div id="form-alerta-gmd" style="display:none">
             <div class="field"><label>Lote</label><select id="alerta-lote-gmd"></select></div>
-            <div class="field"><label>Alertar se GMD cair abaixo de (@/dia)</label><input type="number" id="alerta-gmd-min" placeholder="Ex: 0.300" step="0.001"></div>
+            <div class="field"><label><span class="so-classico">Alertar se GMD cair abaixo de (@/dia)</span><span class="so-novo">Alertar se o ganho cair abaixo de (kg/dia)</span></label><input type="number" id="alerta-gmd-min" placeholder="Ex: 0.300" step="0.001"></div>
           </div>
 
           <!-- DIAS SEM PESAGEM -->
@@ -1332,7 +1332,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-27a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-27b</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -2830,7 +2830,7 @@ function aplicarVisual(){
   ['atencao-card','atencao-card-vaq'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = cl ? 'none' : ''; });
   if(cl){ var sub=document.getElementById('sub-nav'); if(sub){ sub.style.display='none'; sub.innerHTML=''; } }
   moverCartoesFinanceiro(!cl);
-  try{ anAtualizarPartos(); prepararFormPesoLote(); prepararFormPesoAnimal(); vdPesoInfo(); }catch(e){}
+  try{ anAtualizarPartos(); prepararFormPesoLote(); prepararFormPesoAnimal(); vdPesoInfo(); var _ag=document.getElementById('alerta-gmd-min'); if(_ag){ _ag.placeholder=visualClassico()?'Ex: 0.300':'Ex: 0.35'; _ag.step=visualClassico()?'0.001':'0.01'; } }catch(e){}
 }
 // Fase 3: no visual novo, Custos do mês, Resumo Financeiro e Custo da arroba ficam em Financeiro › Resumo.
 // São os mesmos elementos (mesmos ids), só mudam de lugar — no clássico voltam para o Início.
@@ -3792,7 +3792,7 @@ function coletarPendencias(){
       else if(ci.atrasado) add('yellow','⏳',l.nome+' passou do prazo de venda', 'há '+Math.ceil(ci.decorrido-ci.prazo)+' mês(es) · confira peso e ganho', "abrirLotePagina("+_escJsRaw(l.id)+")");
     });
     // 7) Alertas personalizados disparados
-    (stateAlertas||[]).forEach(function(a){ var st=null; try { st=verificarStatusAlerta(a); } catch(e){} if(st && st.disparado) add('red','🔔',a.descricao, st.mensagem||'', "showSectionById('alertas')"); });
+    (stateAlertas||[]).forEach(function(a){ var st=null; try { st=verificarStatusAlerta(a); } catch(e){} if(st && st.disparado) add('red','🔔',descAlerta(a), st.mensagem||'', "showSectionById('alertas')"); });
     // 8) Pedidos do vaqueiro
     buscarSolicitacoesPendentes();
     if(_solicPendentes>0) add('yellow','🤠',_solicPendentes+' pedido(s) do vaqueiro esperando', 'aprovar ou rejeitar', "irParaSolicitacoes()");
@@ -7697,7 +7697,8 @@ function salvarAlerta(){
     alerta.descricao = '💰 Custo mensal acima de '+fmt(max);
   } else if(tipo === 'gmd_baixo'){
     var sel2 = document.getElementById('alerta-lote-gmd');
-    var gmdMin = parseFloat(document.getElementById('alerta-gmd-min').value);
+    var gmdMin = parseFloat(String(document.getElementById('alerta-gmd-min').value).replace(',','.'));
+    if(gmdMin && !visualClassico()) gmdMin = gmdMin / KG_POR_ARROBA;   // no visual novo digita-se kg/dia; o alerta continua guardado em @/dia
     if(!sel2.value) return toast('Selecione o lote','error');
     if(!gmdMin) return toast('Informe o GMD mínimo','error');
     var lote2 = state.lotes.find(function(l){ return l.id===parseInt(sel2.value); });
@@ -7772,7 +7773,7 @@ function renderAlertas(){
     html += '<div style="background:'+_esc(corBg)+';border:1.5px solid '+_esc(corBorda)+';border-radius:10px;padding:.85rem;margin-bottom:.6rem">';
     html += '<div style="display:flex;justify-content:space-between;align-items:flex-start">';
     html += '<div style="flex:1">';
-    html += '<div style="font-size:.88rem;font-weight:600;color:var(--text)'+_esc((a.ativo?'':';opacity:.5'))+'"">'+_esc(a.descricao)+'</div>';
+    html += '<div style="font-size:.88rem;font-weight:600;color:var(--text)'+_esc((a.ativo?'':';opacity:.5'))+'"">'+_esc(descAlerta(a))+'</div>';
     if(status.mensagem) html += '<div style="font-size:.75rem;color:'+_esc((status.disparado?'var(--red)':'var(--gold)'))+';margin-top:.25rem;font-weight:600">'+_esc(status.mensagem)+'</div>';
     html += '<div style="font-size:.72rem;color:var(--clay);margin-top:.2rem">'+
       _esc((a.repeticao==='daily'?'Diário':a.repeticao==='weekly'?'Semanal':'Uma vez'))+
@@ -7787,6 +7788,11 @@ function renderAlertas(){
   el.innerHTML = html;
 }
 
+// texto do alerta: no visual novo o de GMD aparece em kg/dia (o guardado tem @/dia)
+function descAlerta(a){
+  if(a && a.tipo==='gmd_baixo' && a.gmdMin>0 && !visualClassico()) return '⚖️ GMD de '+(a.loteNome||'')+' abaixo de '+fmtN(a.gmdMin*KG_POR_ARROBA,2)+' kg/dia';
+  return a ? a.descricao : '';
+}
 function verificarStatusAlerta(alerta){
   if(!alerta.ativo) return {disparado:false, atencao:false, mensagem:''};
   var hoje = new Date(); hoje.setHours(0,0,0,0);
@@ -7809,10 +7815,11 @@ function verificarStatusAlerta(alerta){
     if(custo >= alerta.custoMax) return {disparado:true, atencao:false, mensagem:'⚠️ Custo atual: '+fmt(custo)};
     if(custo >= alerta.custoMax * 0.9) return {disparado:false, atencao:true, mensagem:'Custo atual: '+fmt(custo)};
   } else if(alerta.tipo === 'gmd_baixo'){
+    var _kgd = !visualClassico();
     var lote2 = state.lotes.find(function(l){ return l.id===alerta.loteId; });
     if(!lote2) return {disparado:false, atencao:false, mensagem:''};
     var gmd = calcularGMD(lote2);
-    if(gmd !== null && gmd < alerta.gmdMin) return {disparado:true, atencao:false, mensagem:'⚠️ GMD atual: '+fmtN(gmd,3)+'@/dia'};
+    if(gmd !== null && gmd < alerta.gmdMin) return {disparado:true, atencao:false, mensagem:'⚠️ GMD atual: '+(_kgd?fmtN(gmd*KG_POR_ARROBA,2)+' kg/dia':fmtN(gmd,3)+'@/dia')};
   } else if(alerta.tipo === 'dias_sem_pesagem'){
     var lote3 = state.lotes.find(function(l){ return l.id===alerta.loteId; });
     if(!lote3) return {disparado:false, atencao:false, mensagem:''};
@@ -7840,7 +7847,7 @@ function verificarAlertasPersonalizados(){
     if(!a.ativo) return;
     var status = verificarStatusAlerta(a);
     if(status.disparado){
-      enviarNotificacao('🔔 '+a.descricao, status.mensagem || 'Alerta disparado!');
+      enviarNotificacao('🔔 '+descAlerta(a), status.mensagem || 'Alerta disparado!');
     }
   });
 }
