@@ -1332,7 +1332,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26a</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26b</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -1655,12 +1655,14 @@ function regrasArroba(){
 function txtDivisor(d){ return Math.abs(d-30)<1e-9 ? '÷ 2 ÷ 15' : '÷ '+(Math.round(d)===d?fmtInt(d):fmtN(d,2)); }
 function loteEhFemea(l){ return !!l && ['novilha','vaca','bezerro','cria_terra'].indexOf(l.tipo)>=0; }
 function animalEhFemea(a){ return !!a && a.sexo!=='macho' && a.sexo!=='M'; }
-// Um animal pesado no curral: devolve {arroba, desc} (desc = kg descontados do feto)
+// Um animal pesado no curral: devolve {arroba, desc}. Conta: kg ÷ 2 (metade) − feto (fêmea acima do limite) ÷ 15.
+// (com divisor diferente de 30: kg ÷ (div/15) − feto ÷ 15). desc = kg de feto descontados da metade.
 function arrobaPesagemKg(kg, femea){
   var r=regrasArroba(); kg=parseFloat(kg)||0;
   var desc=(femea && r.fetoKg>0 && kg>r.femeaKg) ? r.fetoKg : 0;
-  return { arroba:(kg-desc)/r.div, desc:desc };
+  return { arroba:(kg/(r.div/15)-desc)/15, desc:desc };
 }
+function txtMetade(div){ var m=div/15; return Math.abs(m-2)<1e-9 ? 'divide por 2' : 'divide por '+fmtN(m,2); }
 // Compra: lista de pesos (kg) -> @ total e por cabeça, pela regra escolhida (auto | bezerra | normal | outro)
 function calcArrobaCompra(pesos, femea, modo, divOutro){
   var r=regrasArroba(), n=pesos.length; if(!n) return null;
@@ -1673,7 +1675,7 @@ function calcArrobaCompra(pesos, femea, modo, divOutro){
   else {
     var soma=0; pesos.forEach(function(kg){ var x=arrobaPesagemKg(kg, femea); soma+=x.arroba; if(x.desc) res.nFeto++; });
     res.div=r.div; res.totalArroba=soma;
-    res.regraTxt='Kg '+txtDivisor(r.div)+(res.nFeto?' · −'+fmtInt(r.fetoKg)+' kg de feto em '+res.nFeto+' fêmea(s) acima de '+fmtInt(r.femeaKg)+' kg':'');
+    res.regraTxt='Kg '+txtDivisor(r.div)+(res.nFeto?' · fêmea(s) acima de '+fmtInt(r.femeaKg)+' kg ('+res.nFeto+'): metade − '+fmtInt(r.fetoKg)+' kg de feto':'');
   }
   res.porCab=res.totalArroba/n;
   // mesma conta da pesagem, para comparar o ganho depois (sem misturar com a @ de negociação)
@@ -4364,8 +4366,8 @@ function abrirColaArroba(){
     '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;font-size:.82rem;line-height:1.5;margin-bottom:.7rem">'+
       '<div style="font-weight:700;margin-bottom:.2rem">⚖️ Na pesagem (balança do curral)</div>'+
       '• Peso em kg <strong>'+_esc(txtDivisor(r.div))+'</strong>.<br>'+
-      '• <strong>Fêmea acima de '+_esc(fmtInt(r.femeaKg))+' kg</strong>: tira <strong>'+_esc(fmtInt(r.fetoKg))+' kg</strong> (feto) antes de dividir.<br>'+
-      '<span style="color:var(--clay);font-size:.76rem">Ex.: 246 kg → '+_esc(fmtN(ex1.arroba,2))+' @ · fêmea de 380 kg → (380 − '+_esc(fmtInt(r.fetoKg))+') '+_esc(txtDivisor(r.div))+' = '+_esc(fmtN(ex2.arroba,2))+' @</span>'+
+      '• <strong>Fêmea acima de '+_esc(fmtInt(r.femeaKg))+' kg</strong>: '+_esc(txtMetade(r.div))+', tira <strong>'+_esc(fmtInt(r.fetoKg))+' kg</strong> (feto) e depois divide por 15.<br>'+
+      '<span style="color:var(--clay);font-size:.76rem">Ex.: 246 kg → '+_esc(fmtN(ex1.arroba,2))+' @ · fêmea de 380 kg → (380 ÷ '+_esc(fmtN(r.div/15,(Math.round(r.div/15)===r.div/15?0:2)).replace(',0',''))+' − '+_esc(fmtInt(r.fetoKg))+') ÷ 15 = '+_esc(fmtN(ex2.arroba,2))+' @</span>'+
       '<div style="font-weight:700;margin:.6rem 0 .2rem">🛒 Na compra</div>'+
       '• '+bez+'<br>'+
       '• Os outros: igual à pesagem (kg '+_esc(txtDivisor(r.div))+', com o desconto do feto).<br>'+
@@ -4395,7 +4397,7 @@ function colaTeste(){
   var kg=parseFloat(String(document.getElementById('cola-t-kg').value).replace(',','.')); if(!(kg>0)){ el.textContent=''; return; }
   var f=_regrasDoForm(), div=(f.div>0?f.div:30), fem=document.getElementById('cola-t-femea').checked;
   var desc=(fem && f.fetoKg>0 && kg>(f.femeaKg||0))?f.fetoKg:0;
-  el.textContent='= '+fmtN((kg-desc)/div,2)+' @'+(desc?' (descontou '+fmtInt(desc)+' kg de feto)':'')+(f.bezerraDiv>0?' · pela conta das bezerras leves: '+fmtN(kg/f.bezerraDiv,2)+' @':'');
+  el.textContent='= '+fmtN((kg/(div/15)-desc)/15,2)+' @'+(desc?' (metade − '+fmtInt(desc)+' kg de feto)':'')+(f.bezerraDiv>0?' · pela conta das bezerras leves: '+fmtN(kg/f.bezerraDiv,2)+' @':'');
 }
 function salvarRegrasArroba(){
   var f=_regrasDoForm();
@@ -4429,7 +4431,7 @@ function rCompraRes(){
 function rCompraCalc(){
   var el=document.getElementById('r-compra-res'); if(!el) return;
   var r=regrasArroba(), sel=document.getElementById('r-compra-regra');
-  if(sel){ sel.options[1].text='Total ÷ '+fmtN(r.bezerraDiv,2)+' (bezerras leves)'; sel.options[2].text='Kg '+txtDivisor(r.div)+(r.fetoKg>0?' (fêmea > '+fmtInt(r.femeaKg)+' kg: −'+fmtInt(r.fetoKg)+')':''); }
+  if(sel){ sel.options[1].text='Total ÷ '+fmtN(r.bezerraDiv,2)+' (bezerras leves)'; sel.options[2].text='Kg '+txtDivisor(r.div)+(r.fetoKg>0?' (fêmea > '+fmtInt(r.femeaKg)+' kg: metade − '+fmtInt(r.fetoKg)+')':''); }
   var ow=document.getElementById('r-compra-outro-wrap'); if(ow) ow.style.display=(sel&&sel.value==='outro')?'':'none';
   var res=rCompraRes(), bt=document.getElementById('r-compra-usar');
   if(!res){ el.innerHTML=(document.getElementById('r-compra-pesos').value.trim()&&sel.value==='outro')?'<div class="an-ajuda">Informe o divisor.</div>':''; if(bt) bt.style.display='none'; return; }
@@ -6186,7 +6188,7 @@ function renderPesagemLinhas(){
     var info='', gmdHtml='', aviso='';
     if(l.pesoKg>0){
       var arL=arrobaPesagemKg(l.pesoKg, a?animalEhFemea(a):femeaCtx);
-      info=fmtN(arL.arroba,1)+'@'+(arL.desc?' (−'+arL.desc+' kg feto)':'');
+      info=fmtN(arL.arroba,1)+'@'+(arL.desc?' (metade −'+arL.desc+' kg feto)':'');
       if(a){ var u=ultimoPesoAnimal(a); var g=u?gmdEntre(u.kg,u.data,l.pesoKg,data):null; gmdHtml=badgeGmd(g); if(ctxL && ctxL.loteIds.indexOf(String(a.loteId))<0) aviso='<span style="font-size:.68rem;color:var(--gold)"> · de outro lote, entra nesta tropa</span>'; }
       else if(l.brinco){ gmdHtml='<span class="badge sky">novo</span>'; aviso='<span style="font-size:.68rem;color:var(--clay)"> · será cadastrado</span>'; }
       else gmdHtml='<span class="badge yellow">anônimo</span>';
@@ -6225,7 +6227,7 @@ function renderPesagemResumo(){
   var h='<div style="font-size:.7rem;color:var(--clay);font-family:\'DM Mono\',monospace;margin-bottom:.3rem">RESUMO DESTA PESAGEM</div>';
   h+='<div class="result-row"><span class="label">Animais pesados</span><span class="value">'+_esc(pesados.length)+_esc((ctx?' de '+ctx.qtd:''))+' · '+_esc(ident)+' identificados</span></div>';
   h+='<div class="result-row"><span class="label">Média da tropa</span><span class="value">'+_esc(Math.round(media))+' kg · '+_esc(fmtN(mediaArR,1))+'@</span></div>';
-  var rgR=regrasArroba(); h+='<div style="font-size:.7rem;color:var(--clay);margin:-.1rem 0 .3rem">Conta: kg '+_esc(txtDivisor(rgR.div))+(nFetoR?' · −'+_esc(fmtInt(rgR.fetoKg))+' kg de feto em '+_esc(nFetoR)+' fêmea(s) acima de '+_esc(fmtInt(rgR.femeaKg))+' kg':'')+' <a href="#" class="so-novo" onclick="abrirColaArroba();return false;">📏 regras</a></div>';
+  var rgR=regrasArroba(); h+='<div style="font-size:.7rem;color:var(--clay);margin:-.1rem 0 .3rem">Conta: kg '+_esc(txtDivisor(rgR.div))+(nFetoR?' · '+_esc(nFetoR)+' fêmea(s) acima de '+_esc(fmtInt(rgR.femeaKg))+' kg: metade − '+_esc(fmtInt(rgR.fetoKg))+' kg de feto':'')+' <a href="#" class="so-novo" onclick="abrirColaArroba();return false;">📏 regras</a></div>';
   if(ctx && ctx.loteIds.length>1){ ctx.loteIds.forEach(function(lid){ var arr=porLote[lid]; var m=arr&&arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:mediaArR; h+='<div class="result-row"><span class="label" style="font-size:.8rem">↳ '+_esc(loteNome(lid))+_esc((arr&&arr.length?' ('+arr.length+' c/ brinco)':' (média da tropa)'))+'</span><span class="value" style="font-size:.85rem">'+_esc(fmtN(m,1))+'@</span></div>'; }); }
   if(gmdLote!==null) h+='<div class="result-row"><span class="label">GMD dos identificados (meta '+_esc(gmdMetaKg)+')</span><span class="value" style="color:'+_esc((gmdLote<0?'var(--red)':gmdLote<gmdMetaKg?'var(--gold)':'var(--green)'))+'">'+_esc(fmtN(gmdLote,2))+' kg/dia</span></div>';
   if(gs.length) h+='<div class="result-row"><span class="label">Abaixo da meta / perdendo peso</span><span class="value" style="color:var(--red)">'+_esc(fracos)+' / '+_esc(perdendo)+'</span></div>';
