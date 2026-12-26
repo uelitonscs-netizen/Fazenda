@@ -570,8 +570,8 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
             <div class="field"><label>Tipo</label><select id="an-tipo"><option value="novilha">Novilha</option><option value="vaca">Vaca</option><option value="bezerro">Bezerra/o</option><option value="cria_terra">Cria da Terra</option><option value="touro">Touro</option></select></div>
             <div class="field"><label>Raça <span class="so-novo opc">(opcional)</span></label><input type="text" id="an-raca" placeholder="Ex: Nelore cruzado"></div>
             <div class="field"><label>Marca permanente <span class="so-novo opc">(opcional)</span></label><input type="text" id="an-marca" placeholder="Ex: ferro na anca, mancha na testa"></div>
-            <div class="field"><label>Peso Atual (@) <span class="so-novo opc">(opcional)</span></label><input type="number" id="an-peso" placeholder="9.0" step="0.1"></div>
-            <div class="field"><label>Sexo</label><select id="an-sexo" onchange="anAtualizarPartos()"><option value="femea">Fêmea</option><option value="macho">Macho</option></select></div>
+            <div class="field"><label><span class="so-classico">Peso Atual (@)</span><span class="so-novo">Peso atual (kg)</span> <span class="so-novo opc">(opcional)</span></label><input type="number" id="an-peso" placeholder="9.0" step="0.1" oninput="anPesoInfo()"><div class="an-ajuda est so-novo" id="an-peso-ar"></div></div>
+            <div class="field"><label>Sexo</label><select id="an-sexo" onchange="anAtualizarPartos();anPesoInfo()"><option value="femea">Fêmea</option><option value="macho">Macho</option></select></div>
             <div class="field"><label>Data Nascimento <span class="so-novo opc">(opcional)</span></label><input type="date" id="an-nasc" oninput="anNascManual()"><div class="so-novo" style="margin-top:.4rem"><div class="an-ajuda" style="margin:0 0 .25rem">Não sabe a data? Idade pelos dentes</div><select id="an-idade-dentes" onchange="anIdadeDentes()"><option value="">— escolher —</option><option value="12">Dente de leite (até ~1,5 ano)</option><option value="24">2 dentes (~2 anos)</option><option value="36">4 dentes (~3 anos)</option><option value="42">6 dentes (~3,5 anos)</option><option value="54">Boca cheia (4 anos ou mais)</option></select><div class="an-ajuda" style="margin:.4rem 0 .25rem">…ou idade em meses</div><input type="number" id="an-idade-meses" min="0" step="1" placeholder="ex: 30" oninput="anIdadeMeses()"></div><div class="an-ajuda est so-novo" id="an-nasc-info"></div></div>
             <div class="field"><label>Data Entrada <span class="so-novo opc">(vazio = hoje)</span></label><input type="date" id="an-entrada"></div>
             <div class="field"><label>Status</label><select id="an-status"><option value="ativo">Ativo</option><option value="gestante">Gestante</option><option value="lactacao">Em Lactação</option><option value="seca">Seca</option><option value="vendido">Vendido</option><option value="morto">Morto/Descartado</option></select></div>
@@ -675,9 +675,9 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
               <div class="field"><label>Nome do Lote</label><input type="text" id="r-nome" placeholder="Ex: Novilhas Nelore L1"></div>
               <div class="field"><label>Tipo</label><select id="r-tipo" onchange="toggleAluguelField();rCompraTipo()" ><option value="novilha">Novilha (Engorda)</option><option value="vaca">Vaca de Recria</option><option value="bezerro">Bezerra/o</option><option value="cria_terra">Cria da Terra</option><option value="touro">Touro</option><option value="terceiro">🤝 Terceiro (Arrendado)</option></select></div>
               <div class="field"><label>Qtd de Cabeças</label><input type="number" id="r-qtd" placeholder="43"></div>
-              <div class="field" id="field-peso-entrada"><label>Peso Entrada (@)</label><input type="number" id="r-peso-entrada" placeholder="6.5" step="0.1"></div>
-              <div class="field" id="field-peso-atual"><label>Peso Atual (@)</label><input type="number" id="r-peso-atual" placeholder="9.0" step="0.1"></div>
-              <div class="field" id="field-peso-meta"><label>Peso Meta (@)</label><input type="number" id="r-peso-meta" placeholder="14.0" step="0.1"></div>
+              <div class="field" id="field-peso-entrada"><label><span class="so-classico">Peso Entrada (@)</span><span class="so-novo">Peso entrada (kg/cab)</span></label><input type="number" id="r-peso-entrada" placeholder="6.5" step="0.1" oninput="rPesoInfo()"><div class="an-ajuda est so-novo" id="r-peso-entrada-ar"></div></div>
+              <div class="field" id="field-peso-atual"><label><span class="so-classico">Peso Atual (@)</span><span class="so-novo">Peso atual (kg/cab)</span></label><input type="number" id="r-peso-atual" placeholder="9.0" step="0.1" oninput="rPesoInfo()"><div class="an-ajuda est so-novo" id="r-peso-atual-ar"></div></div>
+              <div class="field" id="field-peso-meta"><label><span class="so-classico">Peso Meta (@)</span><span class="so-novo">Peso meta (kg/cab)</span></label><input type="number" id="r-peso-meta" placeholder="14.0" step="0.1" oninput="rPesoInfo()"><div class="an-ajuda est so-novo" id="r-peso-meta-ar"></div></div>
               <div class="field" id="field-prazo"><label>Prazo manual (meses)</label><input type="number" id="r-prazo" min="1" step="1" placeholder="vazio = pelo peso/GMD"></div>
               <div class="field" id="field-preco-compra">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
@@ -772,7 +772,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
           </div>
           <div id="ps-linhas"></div>
           <div id="ps-resumo" style="margin-top:.6rem"></div>
-          <div class="field" style="margin-top:.6rem"><label>Ou só a média da tropa (@) — modo antigo</label><input type="number" id="ps-media" placeholder="Ex: 11.5" step="0.1" oninput="renderPesagemResumo()"></div>
+          <div class="field" style="margin-top:.6rem"><label><span class="so-classico">Ou só a média da tropa (@) — modo antigo</span><span class="so-novo">Ou só a média da tropa (kg por cabeça)</span></label><input type="number" id="ps-media" placeholder="Ex: 11.5" step="0.1" oninput="renderPesagemResumo()"></div>
           <div class="field" style="margin-top:.5rem"><label>Observação</label><input type="text" id="ps-obs" placeholder="Ex: Pesagem pré-venda"></div>
           <label style="display:flex;align-items:center;gap:.5rem;font-size:.8rem;margin-top:.6rem;cursor:pointer"><input type="checkbox" id="ps-atualiza-lote" checked> Atualizar o peso médio dos lotes com esta pesagem</label>
           <div id="ps-aviso-parcial" style="display:none;font-size:.74rem;color:var(--gold);margin-top:.3rem"></div>
@@ -1332,7 +1332,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26c</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26d</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -1687,6 +1687,51 @@ function parsePesosKg(txt){
   return String(txt||'').replace(/(\d),(\d)/g,'$1.$2').split(/[^0-9.]+/).map(function(t){ return parseFloat(t); }).filter(function(v){ return v>=20 && v<=1500; });
 }
 function gmdPadraoArroba(){ return (gmdPadraoKg>0?gmdPadraoKg:0.35)/KG_POR_ARROBA; }
+// ===== PESO EM KG (peso vivo) com a @ entre parênteses =====
+// Volta de @ para kg (só para dados antigos que têm apenas @; mostrado com "~")
+function arrobaParaKg(ar, femea){
+  var r=regrasArroba(); ar=parseFloat(ar)||0; if(!(ar>0)) return 0;
+  var kg=ar*r.div;
+  if(femea && r.fetoKg>0 && kg>r.femeaKg) kg=(ar*15+r.fetoKg)*(r.div/15);
+  return kg;
+}
+// campo: 'Entrada' | 'Atual' | 'Meta'  ->  {kg, aprox}
+function pesoLoteKg(l, campo){
+  if(!l) return null;
+  var kg=parseFloat(l['peso'+campo+'Kg']); if(kg>0) return {kg:kg, aprox:false};
+  var c=l.compra; if(campo==='Entrada' && c && c.pesos && c.pesos.length && c.totalKg) return {kg:c.totalKg/c.pesos.length, aprox:false};
+  var ar=parseFloat(l['peso'+campo]); if(!(ar>0)) return null;
+  return {kg:arrobaParaKg(ar, loteEhFemea(l)), aprox:true};
+}
+function txtKgArroba(kg, ar, aprox, nota){ return (aprox?'~':'')+fmtInt(kg)+' kg ('+fmtN(ar,1)+' @'+(nota?' '+nota:'')+')'; }
+function txtPesoLote(l, campo){
+  var pk=pesoLoteKg(l,campo); if(!pk) return '—';
+  var ar=parseFloat(l['peso'+campo])||0;
+  var nota=(campo==='Entrada' && l.compra && (l.compra.modo==='bezerra'||l.compra.modo==='outro'))?'da compra':'';
+  return txtKgArroba(pk.kg, ar, pk.aprox, nota);
+}
+function pesoAnimalKg(a){
+  if(!a) return null;
+  if(a.pesoKg>0) return {kg:a.pesoKg, aprox:false};
+  var ps=(a.pesagens||[]).filter(function(x){ return x && x.pesoKg>0; }).sort(function(x,y){ return String(x.data).localeCompare(String(y.data)); });
+  if(ps.length) return {kg:ps[ps.length-1].pesoKg, aprox:false};
+  if(a.peso>0) return {kg:arrobaParaKg(a.peso, animalEhFemea(a)), aprox:true};
+  return null;
+}
+function txtPesoAnimal(a){
+  var pk=pesoAnimalKg(a); if(!pk) return null;
+  var ar=pk.aprox ? a.peso : arrobaPesagemKg(pk.kg, animalEhFemea(a)).arroba;
+  return txtKgArroba(pk.kg, ar, pk.aprox);
+}
+// peso médio da tropa em kg (pelas parcelas)
+function tropaPesoKg(t){
+  var s=0,q=0,aprox=false;
+  (t.parcelas||[]).forEach(function(p){ if(!(p.qtd>0)) return; var l=state.lotes.find(function(x){ return x.id==p.loteId; });
+    var kg=parseFloat(p.pesoAtualKg);
+    if(!(kg>0)){ if(p.pesoAtual>0){ kg=arrobaParaKg(p.pesoAtual, loteEhFemea(l)); aprox=true; } else { var pk=pesoLoteKg(l,'Atual'); if(pk){ kg=pk.kg; if(pk.aprox) aprox=true; } } }
+    if(kg>0){ s+=kg*p.qtd; q+=p.qtd; } });
+  return q>0?{kg:s/q, aprox:aprox}:null;
+}
 function carregarGmdPadrao(){
   if(_gmdRef) _gmdRef.off();
   _gmdRef = db.ref('config/gmdPadrao_' + getFirebasePrefix());
@@ -2757,7 +2802,7 @@ function aplicarVisual(){
   ['atencao-card','atencao-card-vaq'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display = cl ? 'none' : ''; });
   if(cl){ var sub=document.getElementById('sub-nav'); if(sub){ sub.style.display='none'; sub.innerHTML=''; } }
   moverCartoesFinanceiro(!cl);
-  try{ anAtualizarPartos(); }catch(e){}
+  try{ anAtualizarPartos(); prepararFormPesoLote(); prepararFormPesoAnimal(); }catch(e){}
 }
 // Fase 3: no visual novo, Custos do mês, Resumo Financeiro e Custo da arroba ficam em Financeiro › Resumo.
 // São os mesmos elementos (mesmos ids), só mudam de lugar — no clássico voltam para o Início.
@@ -3043,7 +3088,7 @@ function renderRebanho(){
   sh+='<div class="result-row"><span class="label">Investimento</span><span class="value">'+_esc(fmt(inv))+'</span></div><hr class="divider">';
   lotesAtivosR.forEach(function(l){
     var p=l.pesoMeta>l.pesoEntrada?((l.pesoAtual-l.pesoEntrada)/(l.pesoMeta-l.pesoEntrada))*100:0;
-    sh+='<div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;margin-bottom:.2rem"><span style="font-size:.82rem;font-weight:500">'+_esc(l.nome)+'</span><span style="font-size:.75rem;color:var(--clay)">'+_esc(fmtN(l.pesoAtual))+'@ / '+_esc(fmtN(l.pesoMeta))+'@</span></div>';
+    sh+='<div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;margin-bottom:.2rem"><span style="font-size:.82rem;font-weight:500">'+_esc(l.nome)+'</span><span style="font-size:.75rem;color:var(--clay)">'+(visualClassico()?_esc(fmtN(l.pesoAtual))+'@ / '+_esc(fmtN(l.pesoMeta))+'@':_esc((function(){ var a=pesoLoteKg(l,'Atual'), m=pesoLoteKg(l,'Meta'); return (a?(a.aprox?'~':'')+fmtInt(a.kg):'—')+' / '+(m?(m.aprox?'~':'')+fmtInt(m.kg):'—')+' kg'; })()))+'</span></div>';
     sh+='<div class="progress-bar"><div class="progress-fill green" style="width:'+_esc(p)+'%"></div></div>';
     sh+='<div style="font-size:.7rem;color:var(--clay);margin-top:.15rem">'+_esc(fmtN(p,0))+'% do peso meta</div></div>';
   });
@@ -3075,11 +3120,14 @@ function renderRebanho(){
     }
     if(l.tipo!=='terceiro'){
       rows+='<div>Investido: <strong style="color:var(--text)">'+_esc(fmt(l.qtd*l.pesoEntrada*l.precoCompra))+'</strong></div>';
-      rows+='<div>Peso entrada: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoEntrada))+'@</strong></div>';
+      if(visualClassico()) rows+='<div>Peso entrada: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoEntrada))+'@</strong></div>';
+      else { rows+='<div style="grid-column:1/-1">Peso entrada: <strong style="color:var(--text)">'+_esc(txtPesoLote(l,'Entrada'))+'</strong></div>'; }
       if(l.compra && !visualClassico()){ var _c=l.compra, _np=(_c.pesos||[]).length;
         rows+='<div style="grid-column:1/-1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.35rem .6rem;cursor:pointer" onclick="abrirCompraLote('+_escJsRaw(l.id)+')">⚖️ Pesos da compra: '+(_np?'<strong style="color:var(--text)">'+_esc(_np)+'</strong> · média <strong style="color:var(--text)">'+_esc(fmtInt(_c.totalKg/_np))+' kg</strong> · '+_esc(fmtN(_c.porCab,2))+' @/cab':'—')+((_c.fotoTs||_c.foto)?' · 📷':'')+' <span style="color:var(--gold)">ver ›</span></div>'; }
-      rows+='<div>Peso atual: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoAtual))+'@</strong></div>';
-      rows+='<div>Peso meta: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoMeta))+'@</strong></div>';
+      if(visualClassico()){ rows+='<div>Peso atual: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoAtual))+'@</strong></div>';
+      rows+='<div>Peso meta: <strong style="color:var(--text)">'+_esc(fmtN(l.pesoMeta))+'@</strong></div>'; }
+      else { rows+='<div style="grid-column:1/-1">Peso atual: <strong style="color:var(--text)">'+_esc(txtPesoLote(l,'Atual'))+'</strong></div>';
+      rows+='<div style="grid-column:1/-1">Peso meta: <strong style="color:var(--text)">'+_esc(txtPesoLote(l,'Meta'))+'</strong></div>'; }
       if(l.tipo!=='vaca' && l.qtd>0){
         var ci=cicloLote(l);
         var cor=ci.pronto?'green':ci.atrasado?'red':(ci.restante<=1?'yellow':'green');
@@ -3087,6 +3135,8 @@ function renderRebanho(){
         var fonte=ci.fonte==='manual'?'prazo manual '+ci.prazo+' m':ci.fonte==='gmd'?'GMD real '+fmtN(ci.gmdKg,2)+' kg/dia':ci.fonte==='padrao'?'ganho padrão '+fmtN(ci.gmdKg,2)+' kg/dia':'prazo padrão '+ci.prazo+' m, sem peso';
         var metaR=parseFloat(l.pesoMeta)||0, atualR=parseFloat(l.pesoAtual)||parseFloat(l.pesoEntrada)||0, faltaA=Math.max(0,metaR-atualR);
         var faltaTxt=(metaR>0&&atualR>0)?(faltaA>0?'falta <strong style="color:var(--text)">'+_esc(fmtN(faltaA,1))+'@ ('+_esc(Math.round(faltaA*KG_POR_ARROBA))+' kg)</strong> por cabeça · '+_esc(Math.round(faltaA*KG_POR_ARROBA*(l.qtd||0)))+' kg no lote':'meta atingida'):'';
+        if(!visualClassico()){ var _ka=pesoLoteKg(l,'Atual')||pesoLoteKg(l,'Entrada'), _km=pesoLoteKg(l,'Meta');
+          if(_ka && _km){ var _fk=Math.max(0,_km.kg-_ka.kg), _ap=(_ka.aprox||_km.aprox)?'~':''; faltaTxt=_fk>0?'falta <strong style="color:var(--text)">'+_esc(_ap+fmtInt(_fk))+' kg ('+_esc(fmtN(faltaA,1))+' @)</strong> por cabeça · '+_esc(_ap+fmtInt(_fk*(l.qtd||0)))+' kg no lote':'meta atingida'; } }
         rows+='<div style="grid-column:1/-1">📅 Venda prevista: <strong style="color:var(--text)">'+_esc((ci.previsao?fmtMesAno(ci.previsao):'—'))+'</strong> <span class="badge '+_esc(cor)+'">'+_esc(txt)+'</span> <span style="font-size:.7rem">('+_esc(fonte)+')</span>'+(faltaTxt?'<br><span style="font-size:.74rem">⚖️ '+faltaTxt+'</span>':'')+'</div>';
       }
     } else {
@@ -3469,7 +3519,7 @@ function renderAnimais(){
     ch+='<span class="badge '+_esc(tb)+'">'+_esc(a.tipo)+'</span></div></div>';
     ch+='<div class="animal-card-body"><div class="animal-info-row">';
     if(a.raca) ch+='<span>🐄 <strong>'+_esc(a.raca)+'</strong></span>';
-    if(a.peso) ch+='<span>⚖️ <strong>'+_esc(a.peso)+'@</strong></span>';
+    if(a.peso||a.pesoKg) ch+='<span>⚖️ <strong>'+_esc((visualClassico()?a.peso+'@':(txtPesoAnimal(a)||'—')))+'</strong></span>';
     var tpA=tropaDoAnimal(a); if(tpA) ch+='<span>🐂 <strong>'+_esc(tpA.nome)+'</strong>'+_esc((tpA.manga?' · 🌿 '+tpA.manga:''))+'</span>';
     var gA=gmdAnimalKg(a); if(gA!==null) ch+='<span>'+badgeGmd(gA)+'</span>';
     if(a.partoProximo) ch+='<span>🐣 <strong>'+_esc(fd(a.partoProximo))+'</strong></span>';
@@ -3515,18 +3565,19 @@ function salvarLote(){
   var nome=document.getElementById('r-nome').value.trim();
   var qtd=parseInt(document.getElementById('r-qtd').value);
   var tipo=document.getElementById('r-tipo').value;
-  var pe=parseFloat(document.getElementById('r-peso-entrada').value)||0;
+  var pe=0;
   var isTerceiro = tipo==='terceiro';
   var _eidChk=document.getElementById('r-nome').dataset.editId;
   var _origEdit=_eidChk?state.lotes.find(function(l){return l.id==_eidChk;}):null;
   var _editandoEncerrado=!!(_origEdit && _origEdit.tipo==='encerrado');
   if(_editandoEncerrado && !qtd) qtd=0;
+  var _pk=lerPesosLoteForm(tipo, _origEdit); pe=_pk.pe;
   if(!nome||(!qtd && !_editandoEncerrado)){toast('Preencha nome e quantidade.','error');return;}
   var lote={id:Date.now(),nome:nome,tipo:document.getElementById('r-tipo').value,qtd:qtd,pesoEntrada:isTerceiro?0:pe,
-    pesoAtual:parseFloat(document.getElementById('r-peso-atual').value)||pe,
-    pesoMeta:parseFloat(document.getElementById('r-peso-meta').value)||pe,
+    pesoAtual:_pk.pa||pe,
+    pesoMeta:_pk.pm||pe,
     prazoMeses:(isTerceiro?null:(parseInt(document.getElementById('r-prazo').value)||null)),
-    precoCompra:calcularPrecoArroba(),
+    precoCompra:calcularPrecoArroba(pe),
     data:document.getElementById('r-data').value||new Date().toISOString().split('T')[0],
     obs:document.getElementById('r-obs').value,
     aluguel:parseFloat(document.getElementById('r-aluguel').value)||0,
@@ -3539,11 +3590,13 @@ function salvarLote(){
     mangaData:document.getElementById('r-manga-data').value||'',
     mangaDias:parseInt(document.getElementById('r-manga-dias').value)||0};
   var eid=document.getElementById('r-nome').dataset.editId;
+  if(!isTerceiro){ if(_pk.peKg) lote.pesoEntradaKg=_pk.peKg; if(_pk.paKg) lote.pesoAtualKg=_pk.paKg; if(_pk.pmKg) lote.pesoMetaKg=_pk.pmKg; }
   if(!isTerceiro){ var _cmp=montarCompraLote(eid?parseInt(eid):lote.id, _origEdit); if(_cmp) lote.compra=_cmp; }
   if(eid){var idx=state.lotes.findIndex(function(l){return l.id==eid;});if(idx!==-1){lote.id=parseInt(eid);lote.historicoAluguel=state.lotes[idx].historicoAluguel||[];if(lote.tipo==='terceiro'&&state.lotes[idx].tipo==='terceiro'&&Math.abs((lote.aluguel||0)-(state.lotes[idx].aluguel||0))>=0.005){lote.historicoAluguel.push({id:Date.now(),data:new Date().toISOString().slice(0,10),valorAnterior:state.lotes[idx].aluguel||0,valorNovo:lote.aluguel||0,obs:'Alterado na edição do lote'});toast('💱 Mudança de aluguel registrada no histórico');}if(state.lotes[idx].tipoAnterior)lote.tipoAnterior=state.lotes[idx].tipoAnterior;lote.movimentos=(state.lotes[idx].movimentos||[]).slice();if((state.lotes[idx].qtd||0)!==(lote.qtd||0)){registrarMovLote(lote,{tipo:'ajuste',motivo:'ajuste',qtd:(lote.qtd||0)-(state.lotes[idx].qtd||0),obs:'Ajuste manual pelo ✏️'});}['dataSaida','aluguelEncerrado'].forEach(function(k){ if(state.lotes[idx][k]!=null) lote[k]=state.lotes[idx][k]; });if(_editandoEncerrado&&lote.qtd===0){lote.tipoAnterior=lote.tipo;lote.tipo='encerrado';}state.lotes[idx]=lote;}delete document.getElementById('r-nome').dataset.editId;}
   else state.lotes.push(lote);
   if(!eid) migrarTropas();
   else { var tsE=tropasDoLote(lote.id); if(tsE.length===1){ tsE[0].parcela.qtd=lote.qtd; tsE[0].tropa.manga=lote.manga||tsE[0].tropa.manga||''; tsE[0].tropa.mangaData=lote.mangaData||tsE[0].tropa.mangaData||''; tsE[0].tropa.mangaDias=lote.mangaDias||tsE[0].tropa.mangaDias||0; } else if(tsE.length>1){ var somaP=tsE.reduce(function(a,x){return a+x.parcela.qtd;},0); if(somaP!==lote.qtd){ tsE.sort(function(a,b){return b.parcela.qtd-a.parcela.qtd;}); tsE[0].parcela.qtd=Math.max(0,tsE[0].parcela.qtd+(lote.qtd-somaP)); removerTropasVazias(); } } }
+  if(eid && _pk.paMudou && !isTerceiro){ tropasDoLote(lote.id).forEach(function(x){ x.parcela.pesoAtual=lote.pesoAtual; x.parcela.pesoAtualKg=lote.pesoAtualKg||null; }); }
   saveToFirebase();toast('✅ Lote salvo!');limparFormRebanho();renderRebanho();renderDashboard();
 }
 function editarLote(id){
@@ -3572,7 +3625,7 @@ function editarLote(id){
     setPrecoTipo('arroba');
   }
   toggleAluguelField();
-  try{ carregarCompraForm(l); }catch(e){ console.warn(e); }
+  try{ carregarCompraForm(l); carregarPesosLoteForm(l); }catch(e){ console.warn(e); }
   showSectionById('rebanho');window.scrollTo(0,0);
 }
 function deletarLote(id){
@@ -3583,7 +3636,7 @@ function deletarLote(id){
     saveToFirebase();toast('🗑️ Lote removido.');if(String(loteAbertoId)===String(id)){ loteAbertoId=null; modoRebanho='lista'; }renderRebanho();renderDashboard();
   });
 }
-function limparFormRebanho(){['r-nome','r-qtd','r-prazo','r-peso-entrada','r-peso-atual','r-peso-meta','r-preco-compra','r-data','r-obs','r-manga-data','r-manga-dias','r-aluguel','r-contrato-inicio','r-contrato-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;}});var ap=document.getElementById('r-aluguel-pagamento');if(ap)ap.value='depois';try{ limparCompraForm(); }catch(e){}}
+function limparFormRebanho(){['r-nome','r-qtd','r-prazo','r-peso-entrada','r-peso-atual','r-peso-meta','r-preco-compra','r-data','r-obs','r-manga-data','r-manga-dias','r-aluguel','r-contrato-inicio','r-contrato-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;}});var ap=document.getElementById('r-aluguel-pagamento');if(ap)ap.value='depois';try{ limparCompraForm(); limparPesosLoteForm(); }catch(e){}}
 
 // ===== CRUD INSUMOS =====
 function salvarInsumo(){
@@ -3896,7 +3949,8 @@ function renderLotePagina(){
   var tps=tropasDoLote(l.id);
   var h='<div class="lp-cab"><div class="lp-nome">'+_esc(iconeLote(l))+' '+_esc(l.nome)+' <span class="badge '+_esc((ter?'sky':'green'))+'" style="vertical-align:3px">'+_esc((enc?'Encerrado':(_tipoNomeLote[l.tipo]||l.tipo)))+'</span></div>'+(l.obs?'<div class="lp-obs">'+_esc(l.obs)+'</div>':'');
   h+='<div class="lp-nums"><div><b>'+_esc((l.qtd||0))+'</b><span>cabeças</span></div>';
-  if(!ter && (parseFloat(l.pesoAtual)||0)>0) h+='<div><b>'+_esc(fmtN(l.pesoAtual))+'@</b><span>peso atual'+_esc(((parseFloat(l.pesoMeta)||0)>0?' · meta '+fmtN(l.pesoMeta)+'@':''))+'</span></div>';
+  if(!ter && (parseFloat(l.pesoAtual)||0)>0){ var _pa=pesoLoteKg(l,'Atual'), _pm=pesoLoteKg(l,'Meta');
+    h+='<div><b>'+_esc((_pa?(_pa.aprox?'~':'')+fmtInt(_pa.kg)+' kg':fmtN(l.pesoAtual)+'@'))+'</b><span>peso atual ('+_esc(fmtN(l.pesoAtual,1))+' @)'+_esc((_pm?' · meta '+(_pm.aprox?'~':'')+fmtInt(_pm.kg)+' kg':''))+'</span></div>'; }
   if(ter && l.aluguel) h+='<div><b>'+_esc(fmt(l.aluguel))+'</b><span>aluguel/mês</span></div>';
   var st=enc?null:statusLoteCurto(l); if(st) h+='<div style="align-self:center"><span class="rb-tag '+_esc(st.c)+'" style="font-size:.78rem;margin:0">'+_esc(st.t)+'</span></div>';
   h+='</div>';
@@ -3932,7 +3986,7 @@ function renderLotePagina(){
   var ps=(state.pesagens||[]).filter(function(p){ return String(p.loteId)===String(l.id); }).sort(function(a,b){ return String(b.data||'').localeCompare(String(a.data||'')); });
   if(ps.length){
     var pc=document.createElement('div'); pc.className='lp-det';
-    pc.innerHTML='<div class="lp-det-t">⚖️ Pesagens ('+_esc(ps.length)+')</div>'+ps.slice(0,8).map(function(p){ var g=parseFloat(p.ganho); return '<div style="display:flex;justify-content:space-between;gap:.5rem;font-size:.84rem;padding:.45rem 0;border-top:1px solid var(--border)"><span>'+_esc(fmtDataBR(p.data))+_esc((p.tropaNome?' · '+p.tropaNome:''))+'</span><span style="white-space:nowrap"><strong>'+_esc(fmtN(p.peso))+'@</strong>'+(g?' <span style="color:'+_esc((g>=0?'var(--green-mid)':'var(--red)'))+'">('+_esc((g>=0?'+':''))+_esc(fmtN(g))+')</span>':'')+'</span></div>'; }).join('')+(ps.length>8?'<button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="irParaModoRebanho(\'pesagens\','+_escJsRaw(l.id)+')">Ver todas</button>':'');
+    pc.innerHTML='<div class="lp-det-t">⚖️ Pesagens ('+_esc(ps.length)+')</div>'+ps.slice(0,8).map(function(p){ var g=parseFloat(p.ganho); return '<div style="display:flex;justify-content:space-between;gap:.5rem;font-size:.84rem;padding:.45rem 0;border-top:1px solid var(--border)"><span>'+_esc(fmtDataBR(p.data))+_esc((p.tropaNome?' · '+p.tropaNome:''))+'</span><span style="white-space:nowrap"><strong>'+_esc((p.pesoKg>0?fmtInt(p.pesoKg)+' kg ('+fmtN(p.peso)+' @)':fmtN(p.peso)+'@'))+'</strong>'+(g?' <span style="color:'+_esc((g>=0?'var(--green-mid)':'var(--red)'))+'">('+_esc((g>=0?'+':''))+_esc(fmtN(g))+')</span>':'')+'</span></div>'; }).join('')+(ps.length>8?'<button type="button" class="btn btn-secondary btn-sm" style="margin-top:.5rem" onclick="irParaModoRebanho(\'pesagens\','+_escJsRaw(l.id)+')">Ver todas</button>':'');
     el.appendChild(pc);
   }
   if(!enc && perfil==='dono'){ var bx=document.createElement('button'); bx.type='button'; bx.className='lp-excluir'; bx.textContent='🗑️ Excluir lote'; bx.onclick=function(){ deletarLote(l.id); }; el.appendChild(bx); }
@@ -4078,7 +4132,7 @@ function salvarEntradaLote(loteId){
   l.qtd=(l.qtd||0)+q;
   if(tropa){
     var p=(tropa.parcelas||[]).find(function(x){ return String(x.loteId)===String(l.id); });
-    if(p) p.qtd=(p.qtd||0)+q; else { if(!tropa.parcelas) tropa.parcelas=[]; tropa.parcelas.push({loteId:l.id, qtd:q, pesoAtual:l.pesoAtual||l.pesoEntrada||null}); }
+    if(p) p.qtd=(p.qtd||0)+q; else { if(!tropa.parcelas) tropa.parcelas=[]; tropa.parcelas.push({loteId:l.id, qtd:q, pesoAtual:l.pesoAtual||l.pesoEntrada||null, pesoAtualKg:l.pesoAtualKg||null}); }
     registrarHistoricoTropa(tropa, '+'+q+' no '+l.nome+' ('+(MOTIVOS_ENTRADA[mot]||mot).replace(/^\S+ /,'').toLowerCase()+')');
   } else migrarTropas();
   registrarMovLote(l, {data:data, tipo:'entrada', motivo:mot, qtd:q, obs:obs, sexo:sexo, maeBrinco:mae, animalId:animalId, tropaId:tropa?tropa.id:null});
@@ -4121,6 +4175,7 @@ function salvarAnimal(){
   var eid=document.getElementById('an-brinco').dataset.editId;
   // Foto: a inteira vai para <fazenda>_fotos/<id>; no animal fica só a miniatura (o app abre leve mesmo com o rebanho todo fotografado)
   var antigo=eid?state.animais.find(function(a){return a.id==eid;}):null, fotoNova=null, apagarFotoDe=null;
+  aplicarPesoAnimalForm(animal, antigo);
   if(!fotoAlterada && antigo){ animal.foto=antigo.foto||null; if(antigo.fotoMini) animal.fotoMini=antigo.fotoMini; if(antigo.fotoTs) animal.fotoTs=antigo.fotoTs; }
   else if(fotoAlterada && fotoBase64){ animal.fotoMini=fotoMiniBase64||null; animal.fotoTs=Date.now(); fotoNova=fotoBase64; }
   else if(fotoAlterada && antigo && antigo.fotoTs){ apagarFotoDe=antigo.id; }
@@ -4130,8 +4185,28 @@ function salvarAnimal(){
   if(apagarFotoDe){ delete _fotoCache[apagarFotoDe]; try{ db.ref(fotosPath(apagarFotoDe)).remove().catch(function(){}); }catch(e){} }
   saveToFirebase();toast('✅ Animal salvo!');limparFormAnimal();renderAnimais();
 }
-function limparFormAnimal(){['an-brinco','an-raca','an-peso','an-nasc','an-entrada','an-obs','an-parto-ultimo','an-parto-proximo','an-idade-dentes','an-idade-meses','an-prenhez-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;delete el.dataset.aprox;}});removerFoto();anDesfazStatusAuto();anInfoNasc();anInfoParto();anAtualizarPartos();}
+function limparFormAnimal(){['an-brinco','an-raca','an-peso','an-nasc','an-entrada','an-obs','an-parto-ultimo','an-parto-proximo','an-idade-dentes','an-idade-meses','an-prenhez-meses'].forEach(function(id){var el=document.getElementById(id);if(el){el.value='';delete el.dataset.editId;delete el.dataset.aprox;}});removerFoto();anDesfazStatusAuto();anInfoNasc();anInfoParto();anAtualizarPartos();var _ap=document.getElementById('an-peso');if(_ap){delete _ap.dataset.aprox;delete _ap.dataset.orig;}anPesoInfo();}
 // ===== Cadastro de animal comprado: idade pelos dentes, parto pela prenhez (datas marcadas como estimadas) =====
+function prepararFormPesoAnimal(){ var el=document.getElementById('an-peso'); if(!el) return; var cl=visualClassico(); el.placeholder=cl?'9.0':'280'; el.step=cl?'0.1':'1'; anPesoInfo(); }
+function anPesoInfo(){
+  var el=document.getElementById('an-peso'), out=document.getElementById('an-peso-ar'); if(!el||!out) return;
+  if(visualClassico()){ out.textContent=''; return; }
+  var v=parseFloat(String(el.value).replace(',','.')); if(!(v>0)){ out.textContent=''; return; }
+  var x=arrobaPesagemKg(v, (document.getElementById('an-sexo')||{}).value!=='macho');
+  out.textContent=(el.dataset.aprox==='1'&&el.value===el.dataset.orig?'~ aproximado (só tinha @) · ':'')+'= '+fmtN(x.arroba,2)+' @'+(x.desc?' (metade − '+fmtInt(x.desc)+' kg de feto)':'');
+}
+// Aplica o peso do formulário no animal: visual novo = kg (+ @ pela regra); clássico = @
+function aplicarPesoAnimalForm(animal, antigo){
+  var el=document.getElementById('an-peso'), v=parseFloat(String(el.value).replace(',','.'))||0;
+  if(visualClassico()){
+    animal.peso=v||null;
+    animal.pesoKg=(antigo && Math.abs((antigo.peso||0)-(v||0))<0.001)?(antigo.pesoKg||null):null;
+    return;
+  }
+  if(antigo && el.dataset.aprox==='1' && el.value===el.dataset.orig){ animal.peso=antigo.peso||null; animal.pesoKg=null; return; }
+  animal.pesoKg=v>0?v:null;
+  animal.peso=v>0?Math.round(arrobaPesagemKg(v, animal.sexo!=='macho').arroba*10)/10:null;
+}
 function anIsoLocal(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
 function anIdadeTexto(nasc, aprox){
   if(!nasc) return '';
@@ -4180,6 +4255,8 @@ function editarAnimal(id){
   document.getElementById('an-brinco').value=a.brinco;document.getElementById('an-brinco').dataset.editId=id;
   document.getElementById('an-lote').value=a.loteId||'';document.getElementById('an-tipo').value=a.tipo;
   document.getElementById('an-raca').value=a.raca||'';document.getElementById('an-peso').value=a.peso||'';
+  (function(){ var el=document.getElementById('an-peso'); delete el.dataset.aprox; delete el.dataset.orig;
+    if(!visualClassico()){ var pk=pesoAnimalKg(a); el.value=pk?String(Math.round(pk.kg)):''; el.dataset.orig=el.value; if(pk&&pk.aprox) el.dataset.aprox='1'; } })();
   document.getElementById('an-sexo').value=a.sexo;document.getElementById('an-nasc').value=a.nascimento||'';
   document.getElementById('an-entrada').value=a.entrada||'';document.getElementById('an-status').value=a.status;
   document.getElementById('an-parto-ultimo').value=a.partoUltimo||'';document.getElementById('an-parto-proximo').value=a.partoProximo||'';
@@ -4188,7 +4265,7 @@ function editarAnimal(id){
   var _n=document.getElementById('an-nasc'), _p=document.getElementById('an-parto-proximo');
   if(a.nascimento && a.nascAprox) _n.dataset.aprox='1'; else delete _n.dataset.aprox;
   if(a.partoProximo && a.partoProxAprox) _p.dataset.aprox='1'; else delete _p.dataset.aprox;
-  anInfoNasc(); anInfoParto(); anAtualizarPartos();
+  anInfoNasc(); anInfoParto(); anAtualizarPartos(); anPesoInfo();
   document.getElementById('an-obs').value=a.obs||'';if(document.getElementById('an-marca'))document.getElementById('an-marca').value=a.marca||'';
   // Restaura foto se existir (mostra a miniatura e troca pela inteira quando chega)
   if(fotoMiniDe(a)){
@@ -4244,7 +4321,7 @@ function abrirAnimal(id){
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">STATUS</span><div style="margin-top:.2rem"><span class="badge '+_esc((statusBadge[a.status]||'yellow'))+'">'+_esc((statusLabel[a.status]||a.status))+'</span></div></div>';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">RAÇA</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((a.raca||'—'))+'</div></div>';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">LOTE</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((lote?lote.nome:'—'))+'</div></div>';
-  h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">PESO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((a.peso?a.peso+' @':'—'))+'</div></div>';
+  h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">PESO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((visualClassico()?(a.peso?a.peso+' @':'—'):(txtPesoAnimal(a)||'—')))+'</div></div>';
   h+='<div><span style="font-size:.68rem;color:var(--clay);font-family:\'DM Mono\',monospace">SEXO</span><div style="font-size:.85rem;margin-top:.2rem">'+_esc((a.sexo==='femea'?'Fêmea':'Macho'))+'</div></div>';
   if(!visualClassico()){
     var _idade=anIdadeTexto(a.nascimento, a.nascAprox);
@@ -4263,7 +4340,7 @@ function abrirAnimal(id){
   h+='<button class="btn sm outline" style="color:var(--gold);border-color:var(--gold)" onclick="abrirModalBrinco('+_escJsRaw(id)+')">🏷️ Trocar brinco</button></div>';
   if(psA.length){
     psA.forEach(function(ps,i){ var prev=psA[i+1]; var g=prev?gmdEntre(prev.pesoKg,prev.data,ps.pesoKg,ps.data):null;
-      h+='<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:.4rem;font-size:.82rem;border-top:1px solid var(--border);padding:.4rem 0"><span>'+_esc(fd(ps.data))+'</span><span><strong>'+_esc(ps.pesoKg)+' kg</strong> · '+_esc(fmtN(arrobaPesagemKg(ps.pesoKg, animalEhFemea(a)).arroba,1))+'@</span><span>'+badgeGmd(g)+'</span></div>'; });
+      h+='<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:.4rem;font-size:.82rem;border-top:1px solid var(--border);padding:.4rem 0"><span>'+_esc(fd(ps.data))+'</span><span><strong>'+_esc(ps.pesoKg)+' kg</strong> ('+_esc(fmtN(arrobaPesagemKg(ps.pesoKg, animalEhFemea(a)).arroba,1))+' @)</span><span>'+badgeGmd(g)+'</span></div>'; });
     var gm=gmdMedioAnimalKg(a); if(gm!==null) h+='<div class="result-row" style="margin:.3rem 0 .9rem"><span class="label">GMD médio desde a 1ª pesagem</span><span class="value '+_esc((gm>=gmdMetaKg?'pos':'neg'))+'">'+_esc((gm>=0?'+':''))+_esc(fmtN(gm,2))+' kg/dia</span></div>';
   } else h+='<p style="color:var(--clay);font-size:.8rem;margin-bottom:.9rem">Nenhuma pesagem individual ainda.</p>';
   h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">';
@@ -4414,11 +4491,69 @@ function restaurarRegrasArroba(){
 
 // ===== PESOS DA COMPRA + FOTO DO RASCUNHO (formulário de lote, visual novo) =====
 var _rCompraFoto=null, _rCompraFotoAlterada=false, _rCompraOrig=null;
+// ----- pesos do lote em kg (visual novo); no clássico os campos continuam em @
+var _R_PESOS=[['r-peso-entrada','Entrada','240','6.5'],['r-peso-atual','Atual','280','9.0'],['r-peso-meta','Meta','420','14.0']];
+function prepararFormPesoLote(){
+  var cl=visualClassico();
+  _R_PESOS.forEach(function(x){ var el=document.getElementById(x[0]); if(el){ el.placeholder=cl?x[3]:x[2]; el.step=cl?'0.1':'1'; } });
+  rPesoInfo();
+}
+function rPesoInfo(){
+  if(visualClassico()) return;
+  var tipo=(document.getElementById('r-tipo')||{}).value, fem=loteEhFemea({tipo:tipo}), rc=null; try{ rc=rCompraRes(); }catch(e){}
+  _R_PESOS.forEach(function(x){
+    var el=document.getElementById(x[0]), out=document.getElementById(x[0]+'-ar'); if(!el||!out) return;
+    var v=parseFloat(String(el.value).replace(',','.'));
+    if(!(v>0)){ out.textContent=''; return; }
+    var t;
+    if(x[1]==='Entrada' && rc && Math.abs(rc.mediaKg-v)<0.06) t='= '+fmtN(rc.porCab,2)+' @ da compra ('+(rc.modo==='normal'?'kg '+txtDivisor(rc.div):'total '+txtDivisor(rc.div))+')';
+    else { var ar=arrobaPesagemKg(v, fem); t='= '+fmtN(ar.arroba,2)+' @'+(ar.desc?' (metade − '+fmtInt(ar.desc)+' kg de feto)':''); }
+    out.textContent=(el.dataset.aprox==='1' && el.value===el.dataset.orig ? '~ valor aproximado (o lote só tinha o peso em @) · ' : '')+t;
+  });
+}
+function limparPesosLoteForm(){ _R_PESOS.forEach(function(x){ var el=document.getElementById(x[0]); if(el){ delete el.dataset.aprox; delete el.dataset.orig; } }); prepararFormPesoLote(); }
+function carregarPesosLoteForm(l){
+  _R_PESOS.forEach(function(x){ var el=document.getElementById(x[0]); if(!el) return; delete el.dataset.aprox; delete el.dataset.orig;
+    if(visualClassico()) return;
+    var pk=pesoLoteKg(l, x[1]); el.value=pk?String(Math.round(pk.kg*10)/10):'';
+    el.dataset.orig=el.value; if(pk && pk.aprox) el.dataset.aprox='1'; });
+  prepararFormPesoLote();
+}
+// Lê os pesos do formulário -> @ (para as contas) e kg (o que foi pesado)
+function lerPesosLoteForm(tipo, orig){
+  var g=function(id){ return parseFloat(String(document.getElementById(id).value).replace(',','.'))||0; };
+  var r2=function(v){ return Math.round(v*100)/100; }, out={};
+  if(visualClassico()){
+    out.pe=g('r-peso-entrada'); out.pa=g('r-peso-atual')||out.pe; out.pm=g('r-peso-meta')||out.pe;
+    var mant=function(campo,v){ return (orig && Math.abs((parseFloat(orig['peso'+campo])||0)-v)<0.001) ? (orig['peso'+campo+'Kg']||null) : null; };
+    out.peKg=mant('Entrada',out.pe); out.paKg=mant('Atual',out.pa); out.pmKg=mant('Meta',out.pm);
+    out.paMudou=!!orig && Math.abs((parseFloat(orig.pesoAtual)||0)-out.pa)>0.001;
+    return out;
+  }
+  var fem=loteEhFemea({tipo:tipo});
+  var ler=function(id,campo){
+    var el=document.getElementById(id), v=g(id), igual=(el.dataset.orig!==undefined && el.value===el.dataset.orig);
+    if(el.dataset.aprox==='1' && igual && orig) return {kg:null, ar:parseFloat(orig['peso'+campo])||0, igual:true};
+    return {kg:(v>0?v:null), ar:(v>0?arrobaPesagemKg(v,fem).arroba:0), igual:igual};
+  };
+  var e=ler('r-peso-entrada','Entrada'), a=ler('r-peso-atual','Atual'), m=ler('r-peso-meta','Meta');
+  var rc=null; try{ rc=rCompraRes(); }catch(x){}
+  if(!e.kg && !e.ar && rc) e={kg:Math.round(rc.mediaKg*10)/10, ar:rc.porCab, igual:false};   // sem peso de entrada: usa a média dos pesos da compra
+  if(e.kg && rc && Math.abs(rc.mediaKg-e.kg)<0.06) e.ar=rc.porCab;        // entrada = @ da compra
+  var _ehCompra=function(kg){ return rc && kg && Math.abs(rc.mediaKg-kg)<0.06; };
+  if(!a.kg && !a.ar) a={kg:e.kg, ar:(e.kg?arrobaPesagemKg(e.kg,fem).arroba:e.ar), igual:false};
+  if(_ehCompra(a.kg)) a.ar=rc.arrobaPesagem;   // peso atual = pesos da compra: @ animal por animal (com o feto de cada uma)
+  if(!m.kg && !m.ar) m={kg:e.kg, ar:e.ar, igual:false};
+  out.pe=r2(e.ar); out.pa=r2(a.ar); out.pm=r2(m.ar);
+  out.peKg=e.kg; out.paKg=a.kg; out.pmKg=m.kg;
+  out.paMudou=!!orig && !a.igual;
+  return out;
+}
 function rCompraTipo(){
   var t=(document.getElementById('r-tipo')||{}).value, w=document.getElementById('r-compra-wrap'), f=document.getElementById('r-compra-femea');
   if(w) w.style.display=(t==='terceiro')?'none':'';
   if(f) f.checked=['novilha','vaca','bezerro','cria_terra'].indexOf(t)>=0;
-  rCompraCalc();
+  rCompraCalc(); rPesoInfo();
 }
 function rCompraRes(){
   var ta=document.getElementById('r-compra-pesos'); if(!ta) return null;
@@ -4443,12 +4578,14 @@ function rCompraCalc(){
   if(Math.abs(res.arrobaPesagem-res.porCab)>0.005) h+='<div style="color:var(--clay);font-size:.74rem">Na conta da pesagem seriam '+_esc(fmtN(res.arrobaPesagem,2))+' @/cab; o app usa esse número para medir o ganho de peso.</div>';
   if(qtdF && qtdF!==res.n) h+='<div style="color:var(--gold);font-size:.76rem">⚠️ O lote está com '+_esc(qtdF)+' cabeças e há '+_esc(res.n)+' pesos.</div>';
   el.innerHTML=h+'</div>'; if(bt) bt.style.display='';
+  rPesoInfo();
 }
 function rCompraUsar(){
   var res=rCompraRes(); if(!res) return;
   var editando=!!document.getElementById('r-nome').dataset.editId, qEl=document.getElementById('r-qtd');
-  document.getElementById('r-peso-entrada').value=Math.round(res.porCab*100)/100;
-  var at=document.getElementById('r-peso-atual'); if(at && !at.value) at.value=Math.round(res.arrobaPesagem*100)/100;  // peso atual pela conta da balança
+  var pe=document.getElementById('r-peso-entrada'), at=document.getElementById('r-peso-atual');
+  pe.value=Math.round(res.mediaKg*10)/10; delete pe.dataset.aprox; delete pe.dataset.orig;
+  if(at && (!at.value || at.dataset.aprox==='1')){ at.value=Math.round(res.mediaKg*10)/10; delete at.dataset.aprox; delete at.dataset.orig; }
   if(!editando || !qEl.value){ qEl.value=res.n; toast('⬆️ '+res.n+' cabeças · '+fmtN(res.porCab,2)+' @/cab'); }
   else toast('⬆️ Peso de entrada: '+fmtN(res.porCab,2)+' @/cab (quantidade do lote mantida)');
   rCompraCalc();
@@ -4663,7 +4800,7 @@ function abrirModalBaixa(loteId){
   if(ehTerc){ document.getElementById('baixa-motivo').value = 'fim_contrato'; document.getElementById('baixa-qtd').value = String(lote.qtd||1); }
   document.getElementById('modal-baixa-info').innerHTML =
     '<strong>' + _esc(lote.nome) + '</strong> — ' + _esc(lote.qtd) + ' cabeças · ' +
-    _esc((ehTerc ? 'Terceiro · Aluguel: ' + fmt(lote.aluguel||0) + '/mês' : fmtN(lote.pesoAtual) + '@ atual · Preço compra: ' + fmt(lote.precoCompra) + '/@'));
+    _esc((ehTerc ? 'Terceiro · Aluguel: ' + fmt(lote.aluguel||0) + '/mês' : (visualClassico()?fmtN(lote.pesoAtual)+'@':txtPesoLote(lote,'Atual')) + ' atual · Preço compra: ' + fmt(lote.precoCompra) + '/@'));
   atualizarImpactoBaixa();
   document.getElementById('modal-baixa').classList.add('open');
 }
@@ -6007,7 +6144,7 @@ function migrarTropas(){
   state.lotes.forEach(function(l){
     if(l.tipo==='encerrado' || !(l.qtd>0)) return;
     if(tropasDoLote(l.id).length) return;
-    state.tropas.push({ id:Date.now()+Math.floor(Math.random()*100000), nome:l.nome, manga:l.manga||'', mangaData:l.mangaData||null, mangaDias:l.mangaDias||null, parcelas:[{loteId:l.id, qtd:l.qtd, pesoAtual:l.pesoAtual||l.pesoEntrada||null}], historico:[{data:new Date().toISOString().slice(0,10), texto:'Tropa criada a partir do lote '+l.nome}] });
+    state.tropas.push({ id:Date.now()+Math.floor(Math.random()*100000), nome:l.nome, manga:l.manga||'', mangaData:l.mangaData||null, mangaDias:l.mangaDias||null, parcelas:[{loteId:l.id, qtd:l.qtd, pesoAtual:l.pesoAtual||l.pesoEntrada||null, pesoAtualKg:l.pesoAtualKg||null}], historico:[{data:new Date().toISOString().slice(0,10), texto:'Tropa criada a partir do lote '+l.nome}] });
     mudou=true;
   });
   return mudou;
@@ -6017,8 +6154,8 @@ function sincronizarLotesComTropas(){
   state.lotes.forEach(function(l){
     var t=tropaPrincipalDoLote(l.id); if(!t) return;
     l.manga=t.manga||''; l.mangaData=t.mangaData||null; l.mangaDias=t.mangaDias||null;
-    var ts=tropasDoLote(l.id); var s=0,q=0; ts.forEach(function(x){ var pa=x.parcela.pesoAtual||l.pesoAtual||l.pesoEntrada||0; if(pa>0){ s+=pa*x.parcela.qtd; q+=x.parcela.qtd; } });
-    if(q>0) l.pesoAtual=Math.round(s/q*10)/10;
+    var ts=tropasDoLote(l.id); var s=0,q=0,sk=0,kOk=true; ts.forEach(function(x){ var pa=x.parcela.pesoAtual||l.pesoAtual||l.pesoEntrada||0; if(pa>0){ s+=pa*x.parcela.qtd; q+=x.parcela.qtd; var pk=x.parcela.pesoAtual?x.parcela.pesoAtualKg:(l.pesoAtualKg||null); if(pk>0) sk+=pk*x.parcela.qtd; else kOk=false; } });
+    if(q>0){ l.pesoAtual=Math.round(s/q*10)/10; l.pesoAtualKg=kOk?Math.round(sk/q*10)/10:null; }
   });
 }
 function ajustarParcelasAposSaida(loteId, qtdSaida, tropaId){
@@ -6053,7 +6190,7 @@ function renderTropasEm(el){ if(!el) return;
     if(dono) h+='<div style="display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm outline" title="Pesar" onclick="pesarTropa('+_escJsRaw(t.id)+')">⚖️</button><button class="btn sm outline" style="color:var(--gold);border-color:var(--gold)" title="Separar/mover" onclick="abrirModalTropaMover('+_escJsRaw(t.id)+')">🔀</button><button class="btn sm outline" title="Mudar manga" onclick="abrirModalTropaManga('+_escJsRaw(t.id)+')">🌿</button><button class="btn sm outline" title="Renomear" onclick="renomearTropa('+_escJsRaw(t.id)+')">✏️</button></div></div>';
     else h+='<div><button class="btn sm outline" title="Mudar manga" onclick="abrirModalTropaManga('+_escJsRaw(t.id)+')">🌿 Mover</button></div></div>';
     h+='<div style="font-size:.82rem;color:var(--clay);margin-top:.5rem;line-height:1.7">Cabeças: <strong style="color:var(--text)">'+_esc(q)+'</strong> · '+(t.parcelas||[]).filter(function(p){return p.qtd>0;}).map(function(p){ return '<strong style="color:var(--text)">'+_esc(p.qtd)+'</strong> do '+_esc(loteNome(p.loteId)); }).join(' + ');
-    if(dono) h+='<br>Peso médio: <strong style="color:var(--text)">'+_esc((pm!==null?fmtN(pm,1)+'@ ('+Math.round(pm*KG_POR_ARROBA)+' kg)':'—'))+'</strong>'+(g!==null?' · GMD: <strong style="color:'+_esc((g<0?'var(--red)':g<gmdMetaKg?'var(--gold)':'var(--green)'))+'">'+_esc(fmtN(g,2))+' kg/dia</strong>':'');
+    if(dono) h+='<br>Peso médio: <strong style="color:var(--text)">'+_esc((pm!==null?(visualClassico()?fmtN(pm,1)+'@ ('+Math.round(pm*KG_POR_ARROBA)+' kg)':(function(){ var tk=tropaPesoKg(t); return tk?(tk.aprox?'~':'')+fmtInt(tk.kg)+' kg ('+fmtN(pm,1)+' @)':fmtN(pm,1)+'@'; })()):'—'))+'</strong>'+(g!==null?' · GMD: <strong style="color:'+_esc((g<0?'var(--red)':g<gmdMetaKg?'var(--gold)':'var(--green)'))+'">'+_esc(fmtN(g,2))+' kg/dia</strong>':'');
     h+='</div>';
     if(t.historico&&t.historico.length) h+='<details style="margin-top:.3rem"><summary style="font-size:.72rem;color:var(--clay);cursor:pointer">histórico ('+_esc(t.historico.length)+')</summary><div style="font-size:.72rem;color:var(--clay);line-height:1.6">'+t.historico.slice().reverse().map(function(x){ return _esc(fmtDataBR(x.data)+' · '+x.texto); }).join('<br>')+'</div></details>';
     h+='</div>';
@@ -6087,7 +6224,7 @@ function confirmarTropaMover(){
   else { var did=parseInt(document.getElementById('tm-tropa-dest').value); dest=state.tropas.find(function(x){return x.id===did;}); if(!dest) return toast('Escolha a tropa de destino','error'); }
   movs.forEach(function(m){
     var po=t.parcelas.find(function(p){return String(p.loteId)===String(m.loteId);}); po.qtd-=m.qtd;
-    var pd=dest.parcelas.find(function(p){return String(p.loteId)===String(m.loteId);}); if(pd) pd.qtd+=m.qtd; else dest.parcelas.push({loteId:m.loteId,qtd:m.qtd,pesoAtual:po.pesoAtual||null});
+    var pd=dest.parcelas.find(function(p){return String(p.loteId)===String(m.loteId);}); if(pd) pd.qtd+=m.qtd; else dest.parcelas.push({loteId:m.loteId,qtd:m.qtd,pesoAtual:po.pesoAtual||null,pesoAtualKg:po.pesoAtualKg||null});
     registrarHistoricoTropa(t, m.qtd+' do '+loteNome(m.loteId)+' → '+dest.nome); registrarHistoricoTropa(dest, m.qtd+' do '+loteNome(m.loteId)+' vindas de '+t.nome);
   });
   t.parcelas=t.parcelas.filter(function(p){return p.qtd>0;});
@@ -6109,7 +6246,7 @@ function confirmarTropaManga(){ var t=state.tropas.find(function(x){return x.id=
   sincronizarLotesComTropas(); saveToFirebase(); toast('🌿 '+t.nome+' → '+m); fecharModalTropaManga(); renderRebanho(); renderDashboard(); if(typeof renderMapa==='function') renderMapa(); }
 function atualizarSelectTropaVenda(){ var wrap=document.getElementById('vd-tropa-wrap'), sel=document.getElementById('vd-tropa'); if(!wrap||!sel) return;
   var loteId=parseInt(document.getElementById('vd-lote').value); var ts=tropasDoLote(loteId);
-  if(ts.length>1){ ts.sort(function(a,b){ return (b.parcela.pesoAtual||0)-(a.parcela.pesoAtual||0); }); sel.innerHTML=ts.map(function(x){ return '<option value="'+_esc(x.tropa.id)+'">'+_esc(x.tropa.nome)+' · '+_esc(x.parcela.qtd)+' cab.'+_esc((x.parcela.pesoAtual?' · '+fmtN(x.parcela.pesoAtual,1)+'@':''))+'</option>'; }).join(''); wrap.style.display=''; }
+  if(ts.length>1){ ts.sort(function(a,b){ return (b.parcela.pesoAtual||0)-(a.parcela.pesoAtual||0); }); sel.innerHTML=ts.map(function(x){ return '<option value="'+_esc(x.tropa.id)+'">'+_esc(x.tropa.nome)+' · '+_esc(x.parcela.qtd)+' cab.'+_esc((x.parcela.pesoAtual?' · '+(x.parcela.pesoAtualKg>0&&!visualClassico()?fmtInt(x.parcela.pesoAtualKg)+' kg ('+fmtN(x.parcela.pesoAtual,1)+' @)':fmtN(x.parcela.pesoAtual,1)+'@'):''))+'</option>'; }).join(''); wrap.style.display=''; }
   else { sel.innerHTML=''; wrap.style.display='none'; } }
 function pesarTropa(id){ showSectionById('rebanho'); var sel=document.getElementById('ps-tropa'); if(sel){ popularSelectTropas(); sel.value=String(id); } openCollapse('form-pesagem'); psLinhas=[]; renderPesagemLinhas(); var f=document.getElementById('form-pesagem'); if(f&&f.scrollIntoView) setTimeout(function(){ f.scrollIntoView({behavior:'smooth',block:'start'}); },150); }
 function popularSelectTropas(){ var sel=document.getElementById('ps-tropa'); if(!sel) return; var atual=sel.value; sel.innerHTML='<option value="">— Selecionar tropa —</option>'+tropasAtivas().map(function(t){ return '<option value="'+_esc(t.id)+'">'+_esc(t.nome)+' · '+_esc(tropaQtd(t))+' cab. ('+_esc((t.parcelas||[]).map(function(p){return loteNome(p.loteId);}).join(' + '))+')</option>'; }).join(''); if(atual) sel.value=atual; }
@@ -6136,7 +6273,8 @@ function animalPorBrinco(brinco){ brinco=String(brinco||'').trim().toLowerCase()
 function ultimoPesoAnimal(a){
   var ps=(a.pesagens||[]).slice().sort(function(x,y){ return x.data.localeCompare(y.data); });
   if(ps.length) return {kg:ps[ps.length-1].pesoKg, data:ps[ps.length-1].data, n:ps.length};
-  if(a.peso>0) return {kg:a.peso*KG_POR_ARROBA, data:a.entrada||null, n:0};
+  if(a.pesoKg>0) return {kg:a.pesoKg, data:a.entrada||null, n:0};
+  if(a.peso>0) return {kg:arrobaParaKg(a.peso, animalEhFemea(a)), data:a.entrada||null, n:0};
   return null;
 }
 function gmdEntre(kgIni,dIni,kgFim,dFim){ if(!dIni||!dFim) return null; var dias=(new Date(dFim+'T00:00:00')-new Date(dIni+'T00:00:00'))/86400000; if(dias<=0) return null; return (kgFim-kgIni)/dias; }
@@ -6188,7 +6326,7 @@ function renderPesagemLinhas(){
     var info='', gmdHtml='', aviso='';
     if(l.pesoKg>0){
       var arL=arrobaPesagemKg(l.pesoKg, a?animalEhFemea(a):femeaCtx);
-      info=fmtN(arL.arroba,1)+'@'+(arL.desc?' (metade −'+arL.desc+' kg feto)':'');
+      info='('+fmtN(arL.arroba,1)+' @'+(arL.desc?' · metade −'+arL.desc+' kg feto':'')+')';
       if(a){ var u=ultimoPesoAnimal(a); var g=u?gmdEntre(u.kg,u.data,l.pesoKg,data):null; gmdHtml=badgeGmd(g); if(ctxL && ctxL.loteIds.indexOf(String(a.loteId))<0) aviso='<span style="font-size:.68rem;color:var(--gold)"> · de outro lote, entra nesta tropa</span>'; }
       else if(l.brinco){ gmdHtml='<span class="badge sky">novo</span>'; aviso='<span style="font-size:.68rem;color:var(--clay)"> · será cadastrado</span>'; }
       else gmdHtml='<span class="badge yellow">anônimo</span>';
@@ -6226,7 +6364,7 @@ function renderPesagemResumo(){
   var gmdLote=gs.length?gs.reduce(function(a,b){return a+b;},0)/gs.length:null;
   var h='<div style="font-size:.7rem;color:var(--clay);font-family:\'DM Mono\',monospace;margin-bottom:.3rem">RESUMO DESTA PESAGEM</div>';
   h+='<div class="result-row"><span class="label">Animais pesados</span><span class="value">'+_esc(pesados.length)+_esc((ctx?' de '+ctx.qtd:''))+' · '+_esc(ident)+' identificados</span></div>';
-  h+='<div class="result-row"><span class="label">Média da tropa</span><span class="value">'+_esc(Math.round(media))+' kg · '+_esc(fmtN(mediaArR,1))+'@</span></div>';
+  h+='<div class="result-row"><span class="label">Média da tropa</span><span class="value">'+_esc(Math.round(media))+' kg ('+_esc(fmtN(mediaArR,1))+' @)</span></div>';
   var rgR=regrasArroba(); h+='<div style="font-size:.7rem;color:var(--clay);margin:-.1rem 0 .3rem">Conta: kg '+_esc(txtDivisor(rgR.div))+(nFetoR?' · '+_esc(nFetoR)+' fêmea(s) acima de '+_esc(fmtInt(rgR.femeaKg))+' kg: metade − '+_esc(fmtInt(rgR.fetoKg))+' kg de feto':'')+' <a href="#" class="so-novo" onclick="abrirColaArroba();return false;">📏 regras</a></div>';
   if(ctx && ctx.loteIds.length>1){ ctx.loteIds.forEach(function(lid){ var arr=porLote[lid]; var m=arr&&arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:mediaArR; h+='<div class="result-row"><span class="label" style="font-size:.8rem">↳ '+_esc(loteNome(lid))+_esc((arr&&arr.length?' ('+arr.length+' c/ brinco)':' (média da tropa)'))+'</span><span class="value" style="font-size:.85rem">'+_esc(fmtN(m,1))+'@</span></div>'; }); }
   if(gmdLote!==null) h+='<div class="result-row"><span class="label">GMD dos identificados (meta '+_esc(gmdMetaKg)+')</span><span class="value" style="color:'+_esc((gmdLote<0?'var(--red)':gmdLote<gmdMetaKg?'var(--gold)':'var(--green)'))+'">'+_esc(fmtN(gmdLote,2))+' kg/dia</span></div>';
@@ -6247,28 +6385,33 @@ function salvarPesagem(){
   var pesados=psLinhas.filter(function(l){return l.pesoKg>0;});
   var mediaManual=parseFloat(document.getElementById('ps-media').value);
   var atualizar=document.getElementById('ps-atualiza-lote').checked;
-  var nIdent=0, nNovos=0, porLote={}, mediaKg=null, mediaAr=null;
+  var nIdent=0, nNovos=0, porLote={}, porLoteKg={}, mediaKg=null, mediaAr=null, kgExato=true;
   if(pesados.length){
     var lotePadrao=parseInt(ctx.loteIds[0]);
     var femeaPadrao=loteEhFemea(state.lotes.find(function(x){return x.id===lotePadrao;})), somaAr=0;
     pesados.forEach(function(l){
       var a=l.animalId?state.animais.find(function(x){return x.id===l.animalId;}):animalPorBrinco(l.brinco);
       if(!a && l.brinco){ var lp=state.lotes.find(function(x){return x.id===lotePadrao;}); a={id:Date.now()+Math.floor(Math.random()*1000),brinco:l.brinco,loteId:lotePadrao,tropaId:t.id,tipo:lp?tipoAnimalDoLote(lp):'novilha',raca:'',peso:null,sexo:'femea',nascimento:null,entrada:data,status:'ativo',partoUltimo:null,partoProximo:null,obs:'Cadastrado na pesagem',marca:'',foto:null,eventos:[],pesagens:[],brincosAnteriores:[]}; state.animais.push(a); nNovos++; }
-      if(a){ if(!a.pesagens) a.pesagens=[]; a.pesagens.push({id:Date.now()+Math.floor(Math.random()*1000),data:data,pesoKg:l.pesoKg,loteId:a.loteId,tropaId:t.id}); var arA=arrobaPesagemKg(l.pesoKg, animalEhFemea(a)).arroba; a.peso=Math.round(arA*10)/10; a.tropaId=t.id; nIdent++; (porLote[String(a.loteId)]=porLote[String(a.loteId)]||[]).push(arA); somaAr+=arA; }
+      if(a){ if(!a.pesagens) a.pesagens=[]; a.pesagens.push({id:Date.now()+Math.floor(Math.random()*1000),data:data,pesoKg:l.pesoKg,loteId:a.loteId,tropaId:t.id}); var arA=arrobaPesagemKg(l.pesoKg, animalEhFemea(a)).arroba; a.peso=Math.round(arA*10)/10; a.pesoKg=l.pesoKg; (porLoteKg[String(a.loteId)]=porLoteKg[String(a.loteId)]||[]).push(l.pesoKg); a.tropaId=t.id; nIdent++; (porLote[String(a.loteId)]=porLote[String(a.loteId)]||[]).push(arA); somaAr+=arA; }
       else somaAr+=arrobaPesagemKg(l.pesoKg, femeaPadrao).arroba;
     });
     mediaKg=pesados.reduce(function(s,l){return s+l.pesoKg;},0)/pesados.length;
     mediaAr=somaAr/pesados.length;
-  } else if(mediaManual>0){ mediaAr=mediaManual; mediaKg=mediaManual*KG_POR_ARROBA; atualizar=true; }
+  } else if(mediaManual>0){
+    if(visualClassico()){ mediaAr=mediaManual; mediaKg=arrobaParaKg(mediaManual, loteEhFemea(state.lotes.find(function(x){return x.id==ctx.loteIds[0];}))); kgExato=false; }
+    else { mediaKg=mediaManual; mediaAr=arrobaPesagemKg(mediaManual, loteEhFemea(state.lotes.find(function(x){return x.id==ctx.loteIds[0];}))).arroba; }
+    atualizar=true; }
   else return toast('Informe os pesos ou a média da tropa','error');
   if(!state.pesagens) state.pesagens=[];
-  t.ultimaPesagem={data:data, mediaArroba:Math.round(mediaAr*100)/100, animais:pesados.length||null};
+  t.ultimaPesagem={data:data, mediaArroba:Math.round(mediaAr*100)/100, mediaKg:(kgExato?Math.round(mediaKg*10)/10:null), animais:pesados.length||null};
   (t.parcelas||[]).forEach(function(p){
     var lote=state.lotes.find(function(x){return x.id==p.loteId;}); if(!lote) return;
     var arr=porLote[String(p.loteId)];
-    var pesoArroba=arr&&arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:mediaAr; var pesoAnterior=p.pesoAtual||lote.pesoAtual||lote.pesoEntrada||0;
-    state.pesagens.push({ id:Date.now()+Math.floor(Math.random()*1000), loteId:lote.id, loteNome:lote.nome, tropaId:t.id, tropaNome:t.nome, peso:Math.round(pesoArroba*100)/100, pesoAnterior:pesoAnterior, ganho:Math.round((pesoArroba-pesoAnterior)*100)/100, data:data, obs:obs, animaisPesados:(arr?arr.length:null), identificados:(arr?arr.length:null), atualizouLote:atualizar, fonte:(arr&&arr.length?'brincos':'média da tropa') });
-    if(atualizar) p.pesoAtual=Math.round(pesoArroba*10)/10;
+    var pesoArroba=arr&&arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:mediaAr;
+    var arrK=porLoteKg[String(p.loteId)], pesoKgL=arrK&&arrK.length?arrK.reduce(function(a,b){return a+b;},0)/arrK.length:(kgExato?mediaKg:null);
+    var pesoAntKg=(p.pesoAtualKg||null); var pesoAnterior=p.pesoAtual||lote.pesoAtual||lote.pesoEntrada||0;
+    state.pesagens.push({ id:Date.now()+Math.floor(Math.random()*1000), loteId:lote.id, loteNome:lote.nome, tropaId:t.id, tropaNome:t.nome, peso:Math.round(pesoArroba*100)/100, pesoAnterior:pesoAnterior, ganho:Math.round((pesoArroba-pesoAnterior)*100)/100, data:data, obs:obs, animaisPesados:(arr?arr.length:null), identificados:(arr?arr.length:null), atualizouLote:atualizar, fonte:(arr&&arr.length?'brincos':'média da tropa'), pesoKg:(pesoKgL?Math.round(pesoKgL*10)/10:null), pesoAnteriorKg:pesoAntKg });
+    if(atualizar){ p.pesoAtual=Math.round(pesoArroba*10)/10; p.pesoAtualKg=pesoKgL?Math.round(pesoKgL*10)/10:null; }
   });
   if(atualizar) sincronizarLotesComTropas();
   saveToFirebase();
@@ -6315,9 +6458,16 @@ function renderHistoricoPesagens(){
     html += '</div>';
     if(p.animaisPesados) html += '<div style="font-size:.72rem;color:var(--clay);margin-bottom:.3rem">'+_esc(p.animaisPesados)+' animal(is) pesado(s) · '+_esc((p.identificados||0))+' identificado(s)'+(p.atualizouLote===false?' · <span class="badge yellow">parcial, média do lote não alterada</span>':'')+'</div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.25rem;font-size:.78rem;color:var(--clay)">';
+    if(!visualClassico() && p.pesoKg>0){
+      var gk=(p.pesoAnteriorKg>0)?p.pesoKg-p.pesoAnteriorKg:null;
+      html += '<div>Anterior: <strong style="color:var(--text)">'+_esc((p.pesoAnteriorKg>0?fmtInt(p.pesoAnteriorKg)+' kg':''))+' ('+_esc(fmtN(p.pesoAnterior,1))+' @)</strong></div>';
+      html += '<div>Novo: <strong style="color:var(--text)">'+_esc(fmtInt(p.pesoKg))+' kg ('+_esc(fmtN(p.peso,1))+' @)</strong></div>';
+      html += '<div>Ganho: <strong style="color:'+_esc(corGanho)+'">'+_esc((gk!==null?(gk>=0?'+':'')+fmtInt(gk)+' kg ':''))+'('+_esc(sinalGanho)+_esc(fmtN(p.ganho,2))+' @)</strong></div>';
+    } else {
     html += '<div>Anterior: <strong style="color:var(--text)">'+_esc(fmtN(p.pesoAnterior,1))+'@</strong></div>';
     html += '<div>Novo: <strong style="color:var(--text)">'+_esc(fmtN(p.peso,1))+'@</strong></div>';
     html += '<div>Ganho: <strong style="color:'+_esc(corGanho)+'">'+_esc(sinalGanho)+_esc(fmtN(p.ganho,2))+'@</strong></div>';
+    }
     html += '</div>';
     if(p.obs) html += '<div style="font-size:.75rem;color:var(--clay);margin-top:.3rem">'+_esc(p.obs)+'</div>';
     html += '</div>';
@@ -6691,7 +6841,14 @@ function calcularGMD(lote){
   var pesoFim  = ultima.peso;
   var dataFim  = ultima.data;
   var dias = Math.ceil((new Date(dataFim+'T00:00:00') - new Date(dataInicio+'T00:00:00')) / (1000*60*60*24));
-  if(dias <= 0 || pesoFim <= pesoInicio) return null;
+  if(dias <= 0) return null;
+  // Com os kg da balança, o ganho é medido em kg (a @ tem o desconto do feto acima de 300 kg e daria ganho falso/negativo).
+  // Devolve em @/dia equivalentes (kg/dia ÷ KG_POR_ARROBA), como antes, porque quem chama multiplica por KG_POR_ARROBA.
+  var kgIni=null, kgFim=(ultima.pesoKg>0)?ultima.pesoKg:null;
+  if(pesagens.length === 1){ var pe=pesoLoteKg(lote,'Entrada'); if(pe && !pe.aprox) kgIni=pe.kg; }
+  else if(primeira.pesoKg>0) kgIni=primeira.pesoKg;
+  if(kgIni && kgFim){ if(kgFim<=kgIni) return null; return (kgFim-kgIni)/dias/KG_POR_ARROBA; }
+  if(pesoFim <= pesoInicio) return null;
   return (pesoFim - pesoInicio) / dias;
 }
 
@@ -6875,9 +7032,11 @@ function gerarRelatorioPDF(opts){
       var tipoMap={'novilha':'Novilha','vaca':'Vaca de Recria','bezerro':'Bezerra/o','cria_terra':'Cria da Terra','touro':'Touro','terceiro':'Terceiro','encerrado':'Encerrado'};
       html += '<td>'+_esc((tipoMap[l.tipo]||l.tipo))+'</td>';
       html += '<td>'+_esc(l.qtd)+'</td>';
+      if(visualClassico()){
       html += '<td>'+_esc((l.pesoEntrada?fmtN(l.pesoEntrada,1)+'@':'—'))+'</td>';
       html += '<td>'+_esc((l.pesoAtual?fmtN(l.pesoAtual,1)+'@':'—'))+'</td>';
       html += '<td>'+_esc((l.pesoMeta?fmtN(l.pesoMeta,1)+'@':'—'))+'</td>';
+      } else ['Entrada','Atual','Meta'].forEach(function(cp){ html += '<td>'+_esc((l['peso'+cp]?txtPesoLote(l,cp):'—'))+'</td>'; });
       html += '<td>'+(gmd?'<span class="pos">'+_esc(fmtN(gmd,3))+'@/dia'+_esc((diasMeta?' (~'+diasMeta+'d)':''))+'</span>':'—')+'</td>';
       var mgs=[]; try{ tropasDoLote(l.id).forEach(function(x){ if(x.tropa.manga && mgs.indexOf(x.tropa.manga)<0) mgs.push(x.tropa.manga); }); }catch(e){}
       html += '<td>'+_esc((mgs.length?mgs.join(', '):(l.manga||'—')))+'</td>';
@@ -7005,7 +7164,7 @@ function gerarRelatorioPDF(opts){
         var ps=a.pesagens.slice().sort(function(x,y){ return y.data.localeCompare(x.data); }); var u=ps[0];
         var g=gmdAnimalKg(a), gm=gmdMedioAnimalKg(a); var tp=tropaDoAnimal(a);
         var fg=function(v){ return v===null?'—':'<span class="'+_esc((v<0?'neg':(v<gmdMetaKg?'':'pos')))+'">'+_esc((v>=0?'+':''))+_esc(fmtN(v,2))+'</span>'; };
-        html += '<tr><td><strong>'+_esc(a.brinco)+'</strong>'+(a.brincosAnteriores&&a.brincosAnteriores.length?'<br><span style="font-size:10px;color:#666">antes: '+_esc(a.brincosAnteriores.map(function(b){return b.brinco;}).join(', '))+'</span>':'')+'</td><td>'+_esc(loteNome(a.loteId))+'</td><td>'+_esc((tp?tp.nome:'—'))+'</td><td>'+_esc(fmtDataBR(u.data))+'</td><td>'+_esc(u.pesoKg)+' kg · '+_esc(fmtN(arrobaPesagemKg(u.pesoKg, animalEhFemea(a)).arroba,1))+'@</td><td>'+fg(g)+'</td><td>'+fg(gm)+'</td><td>'+_esc(ps.length)+'</td></tr>';
+        html += '<tr><td><strong>'+_esc(a.brinco)+'</strong>'+(a.brincosAnteriores&&a.brincosAnteriores.length?'<br><span style="font-size:10px;color:#666">antes: '+_esc(a.brincosAnteriores.map(function(b){return b.brinco;}).join(', '))+'</span>':'')+'</td><td>'+_esc(loteNome(a.loteId))+'</td><td>'+_esc((tp?tp.nome:'—'))+'</td><td>'+_esc(fmtDataBR(u.data))+'</td><td>'+_esc(u.pesoKg)+' kg ('+_esc(fmtN(arrobaPesagemKg(u.pesoKg, animalEhFemea(a)).arroba,1))+' @)</td><td>'+fg(g)+'</td><td>'+fg(gm)+'</td><td>'+_esc(ps.length)+'</td></tr>';
       });
       html += '</table><div style="font-size:11px;color:#666;margin-bottom:14px">GMD em kg/dia · meta '+_esc(gmdMetaKg)+' kg/dia · "GMD atual" = entre as duas últimas pesagens; "médio" = desde a primeira.</div>';
     }
@@ -7208,11 +7367,11 @@ function setPrecoTipo(tipo){
   }
 }
 
-function calcularPrecoArroba(){
+function calcularPrecoArroba(peArroba){
   var val = parseFloat(document.getElementById('r-preco-compra').value)||0;
   if(precoTipoAtual === 'cabeca'){
-    // Convert: preco por cabeça / peso entrada = preco por @
-    var pesoEntrada = parseFloat(document.getElementById('r-peso-entrada').value)||1;
+    // Convert: preco por cabeça / peso entrada = preco por @ (peso de entrada em @, já convertido do kg no visual novo)
+    var pesoEntrada = (peArroba>0 ? peArroba : parseFloat(document.getElementById('r-peso-entrada').value))||1;
     return pesoEntrada > 0 ? val / pesoEntrada : val;
   }
   return val;
