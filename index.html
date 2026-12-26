@@ -1332,7 +1332,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-26c</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -1645,7 +1645,7 @@ var gmdPadraoKg = 0.35, _gmdRef = null;
 // Pesagem: kg ÷ 2 ÷ 15 (= ÷30); fêmea acima de 300 kg desconta 20 kg (feto). Compra de bezerras leves: total ÷ 32,14.
 // Valores ajustáveis em Ajustes › Regras da arroba (state.regrasArroba). Para estimar kg a partir de @ usa-se KG_POR_ARROBA.
 var KG_POR_ARROBA=30;
-var REGRAS_ARROBA_PADRAO={div:30, femeaKg:300, fetoKg:20, bezerraAte:0, bezerraDiv:32.14};
+var REGRAS_ARROBA_PADRAO={div:30, femeaKg:300, fetoKg:20, bezerraAte:300, bezerraDiv:32.14};  // bezerras com média ABAIXO de 300 kg: total ÷ 32,14
 function regrasArroba(){
   var r=(typeof state!=='undefined'&&state&&state.regrasArroba)||{}, o={};
   for(var k in REGRAS_ARROBA_PADRAO){ var v=parseFloat(r[k]); o[k]=(isFinite(v)&&v>=0)?v:REGRAS_ARROBA_PADRAO[k]; }
@@ -1668,7 +1668,7 @@ function calcArrobaCompra(pesos, femea, modo, divOutro){
   var r=regrasArroba(), n=pesos.length; if(!n) return null;
   var tot=pesos.reduce(function(a,b){return a+b;},0), media=tot/n;
   var usar=modo||'auto';
-  if(usar==='auto') usar=(r.bezerraAte>0 && media<=r.bezerraAte)?'bezerra':'normal';
+  if(usar==='auto') usar=(r.bezerraAte>0 && media<r.bezerraAte)?'bezerra':'normal';
   var res={n:n, totalKg:tot, mediaKg:media, min:Math.min.apply(null,pesos), max:Math.max.apply(null,pesos), modo:usar, nFeto:0};
   if(usar==='bezerra'){ res.div=r.bezerraDiv; res.totalArroba=tot/r.bezerraDiv; res.regraTxt='Total de kg '+txtDivisor(r.bezerraDiv)+' (bezerras leves)'; }
   else if(usar==='outro'){ var d=parseFloat(String(divOutro||'').replace(',','.')); if(!(d>0)) return null; res.div=d; res.totalArroba=tot/d; res.regraTxt='Total de kg '+txtDivisor(d); }
@@ -4359,7 +4359,7 @@ function _fecharModalSimples(id){ var ex=document.getElementById(id); if(ex) ex.
 function abrirColaArroba(){
   var r=regrasArroba(), dono=(typeof perfil==='undefined')||perfil==='dono';
   var ex1=arrobaPesagemKg(246,true), ex2=arrobaPesagemKg(380,true);
-  var bez = r.bezerraAte>0 ? 'Bezerras com <strong>média até '+_esc(fmtInt(r.bezerraAte))+' kg</strong>: <strong>total de kg '+_esc(txtDivisor(r.bezerraDiv))+'</strong>.'
+  var bez = r.bezerraAte>0 ? 'Bezerras com <strong>média abaixo de '+_esc(fmtInt(r.bezerraAte))+' kg</strong>: <strong>total de kg '+_esc(txtDivisor(r.bezerraDiv))+'</strong>.'
                            : 'Bezerras leves: <strong>total de kg '+_esc(txtDivisor(r.bezerraDiv))+'</strong>. <span style="color:var(--gold)">O limite de peso ainda não foi definido; escolha "÷ '+_esc(fmtN(r.bezerraDiv,2))+'" na hora da compra ou preencha o limite abaixo.</span>';
   var campo=function(id,label,val,step){ return '<div class="field" style="margin-bottom:.5rem"><label style="font-size:.75rem">'+label+'</label><input type="number" id="'+id+'" value="'+_esc(val)+'" step="'+step+'" '+(dono?'':'disabled')+' oninput="colaTeste()"></div>'; };
   var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem"><strong style="font-size:1rem">📏 Regras da arroba</strong><button class="btn sm outline" onclick="_fecharModalSimples(\'modal-cola-arroba\')">✕</button></div>'+
@@ -4382,9 +4382,9 @@ function abrirColaArroba(){
       campo('cola-femea','Fêmea acima de (kg)',r.femeaKg,'1')+
       campo('cola-feto','Desconto do feto (kg)',r.fetoKg,'1')+
       campo('cola-bez-div','Bezerras leves: dividir o total por',r.bezerraDiv,'0.01')+
-      campo('cola-bez-ate','Bezerras leves: média até (kg)',(r.bezerraAte>0?r.bezerraAte:''),'1')+
+      campo('cola-bez-ate','Bezerras leves: média abaixo de (kg)',(r.bezerraAte>0?r.bezerraAte:''),'1')+
     '</div>'+
-    '<div class="an-ajuda" style="margin:-.2rem 0 .6rem">"Média até" vazio = o app não escolhe ÷ '+_esc(fmtN(r.bezerraDiv,2))+' sozinho.</div>'+
+    '<div class="an-ajuda" style="margin:-.2rem 0 .6rem">"Média abaixo de" vazio = o app não escolhe ÷ '+_esc(fmtN(r.bezerraDiv,2))+' sozinho.</div>'+
     (dono?'<div style="display:flex;gap:.5rem"><button class="btn" style="flex:1;justify-content:center" onclick="salvarRegrasArroba()">Salvar regras</button><button class="btn outline" onclick="restaurarRegrasArroba()">Padrão</button></div>':'');
   _modalSimples('modal-cola-arroba', h);
 }
@@ -4408,7 +4408,7 @@ function salvarRegrasArroba(){
 }
 function restaurarRegrasArroba(){
   var r=REGRAS_ARROBA_PADRAO;
-  [['cola-div',r.div],['cola-femea',r.femeaKg],['cola-feto',r.fetoKg],['cola-bez-div',r.bezerraDiv],['cola-bez-ate','']].forEach(function(x){ var e=document.getElementById(x[0]); if(e) e.value=x[1]; });
+  [['cola-div',r.div],['cola-femea',r.femeaKg],['cola-feto',r.fetoKg],['cola-bez-div',r.bezerraDiv],['cola-bez-ate',r.bezerraAte]].forEach(function(x){ var e=document.getElementById(x[0]); if(e) e.value=x[1]; });
   colaTeste();
 }
 
