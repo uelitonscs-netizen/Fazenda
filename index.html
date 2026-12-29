@@ -837,6 +837,10 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
               <div class="field"><label>Data</label><input type="date" id="c-data"></div>
             </div>
             <div class="field" style="margin-top:.75rem"><label>Observação</label><input type="text" id="c-obs" placeholder="Detalhes..."></div>
+            <div class="field so-novo" style="margin-top:.75rem"><label>📎 Notas / comprovantes (foto ou PDF)</label>
+              <label class="btn outline" style="justify-content:center;cursor:pointer;text-transform:none;letter-spacing:0">📎 Anexar foto ou PDF<input type="file" id="c-notas-input" accept="image/*,application/pdf" multiple style="display:none" onchange="cNotasEscolher(this)"></label>
+              <div id="c-notas-lista" style="margin-top:.45rem"></div>
+              <div class="an-ajuda">Foto da nota ou o PDF (até 3 MB cada). Fica guardado junto do custo e entra no backup.</div></div>
             <button class="btn" style="margin-top:1rem;width:100%;justify-content:center" onclick="salvarCusto()">+ Registrar Custo</button>
           </div>
         </div>
@@ -1332,7 +1336,7 @@ body.ui-classico .cfg-supl-seta, body.ui-classico .cfg-supl-resumo{display:none;
 
     </div>
 
-    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-27b</div>
+    <div id="app-build" style="text-align:center;font-size:.68rem;color:var(--clay);font-family:'DM Mono',monospace;padding:.4rem 0 1.2rem;opacity:.8">build 2026-12-29a</div>
     <div style="text-align:center;margin:-.6rem 0 1rem;position:relative"><button type="button" id="link-visual" onclick="alternarVisual()" style="background:none;border:none;color:var(--green-mid);font-size:.78rem;font-weight:600;cursor:pointer;text-decoration:underline">Usar visual clássico</button></div>
   </main>
 </div>
@@ -3363,7 +3367,7 @@ function renderCustos(){
     rows+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem">';
     rows+='<div><strong style="font-size:.88rem">'+_esc(c.desc)+'</strong><br>';
     rows+='<span class="badge yellow">'+_esc(catLabel(c.cat))+'</span> <span class="badge sky">'+_esc(freqLabel(c.freq,c))+'</span>'+(c.porCabeca?' <span class="badge green">por cabeça</span>':'')+'</div>';
-    rows+='<div style="display:flex;gap:.4rem"><button class="btn sm outline" style="color:var(--green);border-color:var(--green-mid)" onclick="abrirModalPagamento('+_escJsRaw(c.id)+')">💵</button><button class="btn sm outline" onclick="editarCusto('+_escJsRaw(c.id)+')">✏️</button><button class="btn sm danger" onclick="deletarCusto('+_escJsRaw(c.id)+')">🗑️</button></div>';
+    rows+='<div style="display:flex;gap:.4rem"><button class="btn sm outline" style="color:var(--green);border-color:var(--green-mid)" onclick="abrirModalPagamento('+_escJsRaw(c.id)+')">💵</button>'+(visualClassico()?'':'<button class="btn sm outline" title="Notas" onclick="abrirNotasCusto('+_escJsRaw(c.id)+')">📎'+((c.notas&&c.notas.length)?' '+_esc(c.notas.length):'')+'</button>')+'<button class="btn sm outline" onclick="editarCusto('+_escJsRaw(c.id)+')">✏️</button><button class="btn sm danger" onclick="deletarCusto('+_escJsRaw(c.id)+')">🗑️</button></div>';
     rows+='</div>';
     rows+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem;font-size:.78rem;color:var(--clay)">';
     rows+='<div>Valor: <strong style="color:var(--text)">'+_esc(fmt(c.valor))+'</strong></div>';
@@ -3373,6 +3377,7 @@ function renderCustos(){
       rows+='<div>Custo/mês: <strong style="color:var(--text)">'+_esc(fmt(custoMensal(c)))+'</strong>'+(c.porCabeca?' <span style="font-size:.7rem">('+_esc(fmt(custoMensalUnitario(c)))+'/cab × '+_esc(cabecasProprias())+')</span>':'')+'</div>';
     }
     if(c.obs) rows+='<div style="grid-column:1/-1">Obs: <span style="color:var(--text)">'+_esc(c.obs)+'</span></div>';
+    if(!visualClassico() && c.notas && c.notas.length) rows+='<div style="grid-column:1/-1"><a href="#" onclick="abrirNotasCusto('+_escJsRaw(c.id)+');return false;" style="color:var(--green);font-weight:600">📎 '+_esc(c.notas.length)+' nota(s): '+_esc(c.notas.map(function(n){ return n.nome; }).join(', ').slice(0,80))+' ›</a></div>';
     var st=statusPagamentoCusto(c);
     if(st.ultimo){
       rows+='<div style="grid-column:1/-1;margin-top:.2rem">Último pagamento: <strong style="color:var(--text)">'+_esc(fmtDataBR(st.ultimo.data))+' · '+_esc(fmt(st.ultimo.valor))+'</strong>';
@@ -3711,12 +3716,14 @@ function salvarCusto(){
     data:document.getElementById('c-data').value||new Date().toISOString().split('T')[0],
     obs:document.getElementById('c-obs').value};
   var eid=document.getElementById('c-desc').dataset.editId;
-  if(eid){var idx=state.custos.findIndex(function(c){return c.id==eid;});if(idx!==-1){custo.id=parseInt(eid);state.custos[idx]=custo;}delete document.getElementById('c-desc').dataset.editId;}
+  if(eid){var idx=state.custos.findIndex(function(c){return c.id==eid;});if(idx!==-1){custo.id=parseInt(eid);var _ant=state.custos[idx];if(_ant&&_ant.notas)custo.notas=_ant.notas;state.custos[idx]=custo;}delete document.getElementById('c-desc').dataset.editId;}
   else state.custos.push(custo);
-  saveToFirebase();toast('✅ Custo salvo!');['c-desc','c-valor','c-data','c-obs','c-dias'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('c-freq').value='mensal';toggleCampoDiasCusto();if(document.getElementById('c-por-cabeca'))document.getElementById('c-por-cabeca').checked=false;renderCustos();
+  var _novasN=_cNotasPend.length; if(_novasN){ _cNotasPend.forEach(function(n){ anexarNotaCusto(custo, n); }); }
+  _cNotasPend=[]; cNotasRender();
+  saveToFirebase();toast('✅ Custo salvo!'+(_novasN?' 📎 '+_novasN+' nota(s)':''));['c-desc','c-valor','c-data','c-obs','c-dias'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('c-freq').value='mensal';toggleCampoDiasCusto();if(document.getElementById('c-por-cabeca'))document.getElementById('c-por-cabeca').checked=false;renderCustos();
 }
 function editarCusto(id){
-  openCollapse('form-custo');
+  openCollapse('form-custo'); _cNotasPend=[]; cNotasRender(id);
   var c=state.custos.find(function(x){return x.id===id;});if(!c)return;
   document.getElementById('c-desc').value=c.desc;document.getElementById('c-desc').dataset.editId=id;
   document.getElementById('c-cat').value=c.cat;document.getElementById('c-valor').value=c.valor;
@@ -3725,6 +3732,7 @@ function editarCusto(id){
 }
 function deletarCusto(id){
   confirmarModal('Remover este custo?', '🗑️', 'Remover', function(){
+    var _cd=state.custos.find(function(c){return c.id===id;}); if(_cd) (_cd.notas||[]).forEach(function(n){ try{ db.ref(fotosPath(notaChave(_cd.id,n.id))).remove().catch(function(){}); }catch(e){} });
     state.custos=state.custos.filter(function(c){return c.id!==id;});
     saveToFirebase();toast('🗑️ Custo removido.');renderCustos();
   });
@@ -4449,6 +4457,127 @@ function gravarFotoAnimal(id, ts, img){
   var guardarNoAnimal=function(){ var a=state.animais.find(function(x){ return x.id===id; }); if(a && a.fotoTs===ts){ a.foto=img; saveToFirebase(); } };
   try { db.ref(fotosPath(id)).set({img:img, ts:ts}).catch(function(e){ console.warn('foto', e); guardarNoAnimal(); }); }
   catch(e){ guardarNoAnimal(); }
+}
+// ===== NOTAS / COMPROVANTES DOS CUSTOS (visual novo) =====
+// No custo fica só a lista (nome, tipo, tamanho, miniatura). O arquivo inteiro fica à parte em <fazenda>_fotos/custo_<custo>_<nota>
+// (o backup já leva essa pasta). Se o banco recusar uma foto, ela fica dentro do custo; um PDF recusado não é guardado (avisa).
+var NOTA_MAX_BYTES = 3*1024*1024;
+var _cNotasPend = [];   // escolhidas no formulário, gravadas ao salvar o custo
+function notaChave(custoId, notaId){ return 'custo_'+custoId+'_'+notaId; }
+function _lerArquivoNota(file, cb){
+  var nome=(file.name||'nota').slice(0,80);
+  var ehPdf=file.type==='application/pdf' || /\.pdf$/i.test(nome);
+  if(!ehPdf && !/^image\//.test(file.type||'')) { toast('“'+nome+'”: escolha uma foto ou um PDF','error'); return cb(null); }
+  if(ehPdf && file.size>NOTA_MAX_BYTES){ toast('“'+nome+'” tem '+fmtN(file.size/1048576,1)+' MB. O limite é 3 MB — mande uma foto da nota.','error'); return cb(null); }
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    var dado=ev.target.result;
+    if(ehPdf){ if(String(dado).indexOf('data:application/pdf')!==0) dado='data:application/pdf;base64,'+String(dado).split(',')[1]; return cb({tipo:'pdf', nome:nome, dado:dado, kb:Math.max(1,Math.round(file.size/1024)), mini:null}); }
+    reduzirImagem(dado, 1800, 0.75, function(full){
+      if(!full){ toast('Não consegui abrir “'+nome+'”','error'); return cb(null); }
+      reduzirImagem(full, 240, 0.6, function(mini){ cb({tipo:'img', nome:nome, dado:full, kb:Math.round(full.length*0.75/1024), mini:mini}); });
+    });
+  };
+  rd.onerror=function(){ toast('Não consegui ler “'+nome+'”','error'); cb(null); };
+  rd.readAsDataURL(file);
+}
+function _lerArquivosNota(files, cb){
+  var lista=Array.prototype.slice.call(files||[]), out=[], i=0;
+  var prox=function(){ if(i>=lista.length) return cb(out); _lerArquivoNota(lista[i++], function(n){ if(n) out.push(n); prox(); }); };
+  prox();
+}
+// grava uma nota lida (n) no custo c
+function anexarNotaCusto(c, n){
+  if(!c.notas) c.notas=[];
+  var id=Date.now()+Math.floor(Math.random()*1000), ts=Date.now();
+  while(c.notas.some(function(x){ return x.id===id; })) id++;
+  var meta={id:id, tipo:n.tipo, nome:n.nome, kb:n.kb, ts:ts, mini:n.mini||null};
+  c.notas.push(meta);
+  var k=notaChave(c.id,id); _fotoCache[k]={ts:ts, img:n.dado};
+  var recusou=function(e){ console.warn('nota', e);
+    var cc=state.custos.find(function(x){ return x.id===c.id; }); var m=cc&&(cc.notas||[]).find(function(x){ return x.id===id; }); if(!m) return;
+    if(n.tipo==='img'){ m.dado=n.dado; saveToFirebase(); }
+    else { cc.notas=cc.notas.filter(function(x){ return x.id!==id; }); saveToFirebase(); toast('⚠️ O PDF “'+n.nome+'” não foi guardado (o banco recusou). Mande uma foto da nota.','error'); renderCustos(); }
+  };
+  try { db.ref(fotosPath(k)).set({img:n.dado, ts:ts, tipo:n.tipo, nome:n.nome}).catch(recusou); } catch(e){ recusou(e); }
+}
+function carregarNotaCusto(c, n, cb){
+  if(n.dado) return cb(n.dado);
+  var k=notaChave(c.id,n.id), ca=_fotoCache[k]; if(ca && ca.ts===n.ts) return cb(ca.img);
+  try { db.ref(fotosPath(k)).once('value').then(function(snap){ var v=snap.val(); if(v && v.img){ _fotoCache[k]={ts:n.ts, img:v.img}; cb(v.img); } else cb(null); }).catch(function(){ cb(null); }); }
+  catch(e){ cb(null); }
+}
+function _abrirPdfDado(dado, nome){
+  try{
+    var b64=String(dado).split(',')[1]||'', bin=atob(b64), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([arr],{type:'application/pdf'}));
+    var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.download=/\.pdf$/i.test(nome)?nome:(nome+'.pdf');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+    toast('📄 Abrindo '+nome);
+  }catch(e){ toast('Não consegui abrir o PDF','error'); }
+}
+function verNotaCusto(custoId, notaId){
+  var c=state.custos.find(function(x){ return x.id==custoId; }); if(!c) return;
+  var n=(c.notas||[]).find(function(x){ return x.id==notaId; }); if(!n) return;
+  if(n.tipo==='pdf'){ toast('⏳ Carregando o PDF…'); return carregarNotaCusto(c, n, function(d){ if(d) _abrirPdfDado(d, n.nome); else toast('PDF não encontrado (sem internet?)','error'); }); }
+  abrirVisorImagem(n.nome, n.dado||n.mini||'', function(cb){ carregarNotaCusto(c, n, cb); });
+}
+function removerNotaCusto(custoId, notaId){
+  confirmarModal('Remover esta nota do custo?', '🗑️', 'Remover', function(){
+    var c=state.custos.find(function(x){ return x.id==custoId; }); if(!c) return;
+    c.notas=(c.notas||[]).filter(function(x){ return x.id!=notaId; });
+    try{ db.ref(fotosPath(notaChave(c.id,notaId))).remove().catch(function(){}); }catch(e){}
+    delete _fotoCache[notaChave(c.id,notaId)];
+    saveToFirebase(); renderCustos(); abrirNotasCusto(custoId); toast('🗑️ Nota removida');
+  });
+}
+function _linhaNota(n, botoes){
+  var ic=n.tipo==='pdf'?'<div style="width:52px;height:52px;border-radius:8px;background:var(--red-light,#fdecea);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">📄</div>'
+                       :'<img src="'+_esc(n.mini||n.dado||'')+'" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0">';
+  return '<div style="display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--border)">'+ic+
+    '<div style="flex:1;min-width:0;font-size:.82rem"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+_esc(n.nome)+'</div><div style="color:var(--clay);font-size:.72rem">'+_esc((n.tipo==='pdf'?'PDF':'Foto')+(n.kb?' · '+(n.kb>=1024?fmtN(n.kb/1024,1)+' MB':n.kb+' KB'):'')+(n.ts?' · '+new Date(n.ts).toLocaleDateString('pt-BR'):''))+'</div></div>'+botoes+'</div>';
+}
+function abrirNotasCusto(id){
+  var c=state.custos.find(function(x){ return x.id==id; }); if(!c) return;
+  var dono=(typeof perfil==='undefined')||perfil==='dono', ns=c.notas||[];
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem"><strong style="font-size:1rem">📎 Notas do custo</strong><button class="btn sm outline" onclick="_fecharModalSimples(\'modal-notas-custo\')">✕</button></div>'+
+    '<div style="font-size:.8rem;color:var(--clay);margin-bottom:.6rem">'+_esc(c.desc)+' · '+_esc(fmt(c.valor))+'</div>';
+  if(!ns.length) h+='<div style="font-size:.84rem;color:var(--clay);padding:.6rem 0">Nenhuma nota anexada ainda.</div>';
+  ns.forEach(function(n){
+    var bt='<button class="btn sm outline" onclick="verNotaCusto('+_escJsRaw(c.id)+','+_escJsRaw(n.id)+')">'+(n.tipo==='pdf'?'Abrir':'Ver')+'</button>'+(dono?'<button class="btn sm danger" onclick="removerNotaCusto('+_escJsRaw(c.id)+','+_escJsRaw(n.id)+')">🗑️</button>':'');
+    h+=_linhaNota(n, '<div style="display:flex;gap:.3rem">'+bt+'</div>');
+  });
+  if(dono) h+='<label class="btn" style="width:100%;justify-content:center;margin-top:.8rem;cursor:pointer">➕ Anexar foto ou PDF<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="notasCustoAdicionar('+_escJsRaw(c.id)+',this)"></label>'+
+             '<div style="font-size:.72rem;color:var(--clay);margin-top:.4rem;text-align:center">PDF até 3 MB · fotos são reduzidas automaticamente</div>';
+  _modalSimples('modal-notas-custo', h);
+}
+function notasCustoAdicionar(id, input){
+  var files=input.files; if(!files||!files.length) return;
+  toast('⏳ Preparando '+files.length+' arquivo(s)…');
+  _lerArquivosNota(files, function(lista){
+    var c=state.custos.find(function(x){ return x.id==id; }); if(!c||!lista.length) return;
+    lista.forEach(function(n){ anexarNotaCusto(c, n); });
+    saveToFirebase(); renderCustos(); abrirNotasCusto(id); toast('📎 '+lista.length+' nota(s) anexada(s)');
+  });
+  input.value='';
+}
+// formulário
+function cNotasEscolher(input){
+  var files=input.files; if(!files||!files.length) return;
+  _lerArquivosNota(files, function(lista){ _cNotasPend=_cNotasPend.concat(lista); cNotasRender(); });
+  input.value='';
+}
+function cNotasTirar(i){ _cNotasPend.splice(i,1); cNotasRender(); }
+function cNotasRender(custoId){
+  var el=document.getElementById('c-notas-lista'); if(!el) return;
+  var eid=custoId||parseInt((document.getElementById('c-desc')||{dataset:{}}).dataset.editId)||null;
+  var c=eid?state.custos.find(function(x){ return x.id==eid; }):null, h='';
+  if(c && c.notas && c.notas.length) h+='<div style="font-size:.74rem;color:var(--clay)">Já anexadas: '+_esc(c.notas.length)+' · <a href="#" onclick="abrirNotasCusto('+_escJsRaw(c.id)+');return false;">ver / remover</a></div>';
+  _cNotasPend.forEach(function(n,i){ h+=_linhaNota(n, '<button type="button" class="btn sm outline" onclick="cNotasTirar('+i+')">✕</button>'); });
+  if(_cNotasPend.length) h+='<div style="font-size:.72rem;color:var(--gold);margin-top:.2rem">Serão guardadas quando você tocar em salvar.</div>';
+  el.innerHTML=h;
 }
 // ===== COLA / REGRAS DA ARROBA =====
 function _modalSimples(id, html){
